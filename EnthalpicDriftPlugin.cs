@@ -16,8 +16,19 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
 
     public EnthalpicDriftPlugin(PluginHost host)
     {
-        Log.Init("EnthalpicDrift");
-        Log.Write("Plugin loaded; waiting for the game engine.");
+        Log.Init("EnthalDlog");
+        
+        Log.Write(
+        "⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com\n" +
+        "  ██████╗ ███████╗██╗   ██╗ ██████╗ ███╗   ██╗\n" +
+        "  ██╔══██╗██╔════╝ ██║   ██║██╔═══██╗████╗  ██║\n" +
+        "  ██║   ██║█████╗    ██║   ██║██║   ██║██╔██╗ ██║\n" +
+        "  ██║   ██║██╔══╝   ╚██╗ ██╔╝██║   ██║██║╚██╗██║\n" +
+        "  ██████╔╝███████╗ ╚████╔╝ ╚██████╔╝██║ ╚████║\n" +
+        "  ╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═╝  ╚═══╝\n" +
+        "         --- ProtoDevon Consortium ---\n" +
+        "  Plugin loaded; waiting for the game engine."
+        );
         _timer = new Timer(_ => Pump(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1));
     }
 
@@ -43,7 +54,13 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                             return;
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
-                        global::EnthalpicDrift.Game.Hooks.Tick();
+
+                        SimBreaker.Refresh();
+                        if (SimBreaker.Enabled)
+                            global::EnthalpicDrift.Game.Hooks.Tick();
+                        //New-Item bin\Deploy\simbreaker.off      # off
+                        //Remove - Item bin\Deploy\simbreaker.off   # on
+
                         if (!_reportedActive)
                         {
                             _reportedActive = true;
