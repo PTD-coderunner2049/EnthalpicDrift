@@ -1,0 +1,12 @@
+using EnthalpicDrift.Thersys.Shared;
+
+namespace EnthalpicDrift.Thersys;
+
+/// <summary>
+/// Runs one step and combines the aspects: E_new = E + (S - P - Q_out) * dt.
+/// </summary>
+internal sealed class HeatSimulation
+{
+    public void Step(IReadOnlyList<BlockState> blocks, double deltaSeconds)
+        => throw new NotImplementedException();
+}

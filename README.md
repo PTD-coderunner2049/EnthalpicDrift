@@ -15,11 +15,40 @@ Back up worlds before testing new behavior. To disable the plugin, start the gam
 
 ## Project layout
 
-- `Game\` is the only area for direct game API access, hooks, and game-state reads or writes. Add feature declarations and the game-thread tick to `Game\Hooks.cs`.
-- `SE2Core\` is the shared skill core; do not edit it directly. Refresh it with the skill's `update-core.ps1` workflow.
-- Keep prototype logic outside `Game\` on plain data and stable APIs. `PluginKeys.cs` is the skill-provided input helper and belongs at the project root.
-- `SE2Core\SE2Core.targets` enforces the game-code boundary during builds. Follow the skill's restrictions on game-code access; do not send restricted code or decompilations to external services.
-- `tools\` contains game discovery/launch helpers and the Harmony license. `docs\` contains project design notes.
+```
+EnthalpicDriftPlugin.cs   entry point
+Game/                     the only place that reads or writes SE2 (hooks, adapters)
+Thersys/                  logic: heat calculation
+  Shared/                 block state, thresholds, flags, material tables
+  Enthalpy/               recipe -> thresholds Cz, Cf, Cs, Cm, Cl
+  Temperature/            stored energy -> temperature
+  Radiance/               heat lost to surroundings (WIP in the design doc)
+  Conduction/             heat between neighbours (WIP in the design doc)
+  HeatSimulation.cs       runs one step and combines the aspects
+Thervis/                  visuals (backlog)
+Thereve/                  events (backlog)
+tests/Thersys.Tests/      checks Thersys without the game
+SE2Core/                  shared core from Keen's skill, do not edit
+docs/                     design notes
+tools/                    game finder, launcher, Harmony licence
+```
+
+It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
+
+**Status:** `Thersys/` is a skeleton. Its calculations are not written yet, and nothing in game calls it.
+
+## Code rules
+
+- Code that uses `Keen.*` game types goes in `Game/` (for example `Game/Thersys/`). The build enforces this. Exceptions: `SE2Core/`, `PluginKeys.cs` and the plugin file. The `Keen.VRage.Library.Mathematics` namespace is allowed anywhere.
+- Aspects use `Shared/`, not each other. `HeatSimulation` combines them.
+- `Thersys/` never references `Thervis/` or `Thereve/`; they read from it.
+- The last two rules are conventions. The compiler does not check them.
+- `PluginKeys.cs` is the skill's key helper and stays at the root.
+- `SE2Core/` is refreshed only with the skill's `update-core.ps1`.
+
+## Tests
+
+Run `dotnet run --project tests\Thersys.Tests`. It needs no game install. Add a line to `tests\Thersys.Tests\Program.cs` for each new test.
 
 ## .NET and build
 
