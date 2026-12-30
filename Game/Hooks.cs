@@ -1,6 +1,6 @@
 using SE2Core;
 
-namespace SE2EntropicDriftPrototype.Game;
+namespace EnthalpicDrift.Game;
 
 [FeatureDeclarations]
 internal static class Hooks

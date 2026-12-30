@@ -3,10 +3,10 @@ using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace SE2EntropicDriftPrototype;
+namespace EnthalpicDrift;
 
 /// <summary>Minimal SE2 plugin entry point. Keep constructor work safe for the bootstrap process.</summary>
-public sealed class EntropicDriftPrototypePlugin : IPlugin, IDisposable
+public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
 {
     private readonly Timer _timer;
     private bool _installed;
@@ -14,9 +14,9 @@ public sealed class EntropicDriftPrototypePlugin : IPlugin, IDisposable
     private int _tickQueued;
     private volatile bool _disposed;
 
-    public EntropicDriftPrototypePlugin(PluginHost host)
+    public EnthalpicDriftPlugin(PluginHost host)
     {
-        Log.Init("EntropicDriftPrototype");
+        Log.Init("EnthalpicDrift");
         Log.Write("Plugin loaded; waiting for the game engine.");
         _timer = new Timer(_ => Pump(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1));
     }
@@ -30,7 +30,7 @@ public sealed class EntropicDriftPrototypePlugin : IPlugin, IDisposable
                 if (!_installed)
                 {
                     _installed = true;
-                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.entropicdriftprototype")); }
+                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.enthalpicdrift")); }
                     catch (Exception ex) { Log.Write($"Install failed: {ex}"); }
                 }
 
@@ -43,7 +43,7 @@ public sealed class EntropicDriftPrototypePlugin : IPlugin, IDisposable
                             return;
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
-                        global::SE2EntropicDriftPrototype.Game.Hooks.Tick();
+                        global::EnthalpicDrift.Game.Hooks.Tick();
                         if (!_reportedActive)
                         {
                             _reportedActive = true;
