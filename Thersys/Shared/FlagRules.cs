@@ -1,0 +1,8 @@
+namespace EnthalpicDrift.Thersys.Shared;
+
+/// <summary>Design doc, "Flag conditions". Meltdown stays on until E drops below Cs.</summary>
+internal static class FlagRules
+{
+    public static ThermalFlag Next(ThermalFlag current, double energy, in EnthalpyThresholds thresholds)
+        => throw new NotImplementedException();
+}
