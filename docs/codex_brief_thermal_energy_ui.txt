@@ -1,0 +1,142 @@
+﻿THERMAL ENERGY UI VISUALIZATION
+================================
+
+Goal
+----
+Show a block's ThermalEnergy in two places before thermal simulation behavior
+is introduced:
+
+1. While holding a welder or grinder and aiming at a block, add a thermatic
+   indicator aligned with the existing block-integrity bar. The indicator's
+   scale is 0 MJ through that block's thermal limit T_l.
+2. In the Control Panel's selected-block information pane, show a labeled
+   ThermalEnergy progress element with the stored energy, the block limit, and
+   temperature.
+
+This feature only presents the state already tracked by ThermalEnergy. It does
+not change energy, integrity, or temperature and does not add thermal events.
+
+Terminology and display
+----------------------
+- ThermalEnergy remains the canonical state name and is measured in MJ.
+- Use the design-document symbol T_l for each block's thermal limit. The
+  normalized bar is ThermalEnergy / T_l, clamped to [0, 1] for rendering only.
+- Display the numeric energy as "current MJ / T_l MJ" and temperature in K.
+  Derive temperature from the block's current energy and baked thermal profile;
+  do not treat MJ as temperature or infer temperature by linear scaling unless
+  the material model explicitly defines that relationship.
+- Display a clear unavailable state for blocks without a supported profile or
+  initialized state. Do not show a misleading zero.
+
+Welder/grinder block target
+---------------------------
+The least invasive visual proposal is a thin, slightly larger underlay track
+behind or immediately below the game's integrity bar, with a colored fill for
+ThermalEnergy and a visible edge. The integrity bar stays on top and readable.
+This communicates two independent quantities without recoloring integrity or
+making a border compete with the integrity fill. Match the game's bar geometry,
+scale, and anchoring after inspecting the current build. If the target widget
+cannot be extended safely, use a separate adjacent bar with a small thermal
+label/legend rather than hooking fragile draw internals.
+
+The display should follow the currently targeted block, update when the target
+changes, and disappear with the existing target UI. It should not allocate UI
+objects every frame. Confirm behavior for incomplete blocks, unsupported
+blocks, grids, and target changes between blocks.
+
+Control Panel
+-------------
+Add a read-only ThermalEnergy section to the selected block's right-hand info
+pane. Prefer the same native progress-bar control used by container/battery
+information, if the installed build exposes a supported way to extend the
+pane. Show:
+
+  ThermalEnergy
+  <current> MJ / <T_l> MJ
+  <temperature> K
+  [progress bar: current / T_l]
+
+Use stable formatting and enough precision to make small values useful without
+cluttering the pane. Keep the progress range tied to T_l, not integrity or
+maximum possible simulation energy. The selected block must resolve to the
+same persistent block state used by the tracker.
+
+Research findings and open verification
+---------------------------------------
+Public SE2 modding material currently describes data modding and the VRAGE3
+editor; it does not establish a supported plugin API for injecting elements
+into the in-world target HUD or Control Panel block-info pane. The project's
+existing installed-build plugin integration may expose internal UI classes,
+but that is a build-specific prototype path and needs direct inspection.
+Do not assume that SE1 mod APIs, community HUD mods, or VRAGE3 content editing
+apply to these SE2 runtime panes.
+
+Research starting points:
+- KEEN's SE2 modding announcement describes the VRAGE3 Mod HUB/editor and
+  current content-mod workflow:
+  https://support.keenswh.com/spaceengineers2/pc/announcement/space-engineers-2-alpha-vs-1-5-modding
+- KEEN's public statement distinguishes the developing official ModAPI from
+  prototype plugins:
+  https://steamcommunity.com/app/1133870/announcements/
+
+The project is pinned to installed SE2 build 4.1.1.97 in the preceding thermal
+brief. Recheck that build before implementation. Inspect game assemblies and
+available public plugin hooks for target selection, HUD construction/update,
+Control Panel selection, and block-info construction. Record concrete type,
+method, lifecycle, and thread findings in the implementation notes. Keep all
+game-specific access under Game/ and keep formatting, normalization, and
+state-to-display mapping in plain-data code where feasible.
+
+Implementation plan
+-------------------
+Job 1 - Display data contract
+  Define a plain-data view model for one block: initialized/available status,
+  ThermalEnergy MJ, T_l MJ, derived temperature K, and normalized progress.
+  Identify the authoritative formula for temperature from the existing thermal
+  design/profile. Define formatting, clamping, invalid-value, and unsupported
+  profile behavior. Add no new simulation state.
+
+Job 2 - Runtime UI research spike
+  Inspect the installed 4.1.1.97 assemblies and existing plugin lifecycle for
+  both UI locations. Find whether the target overlay and Control Panel pane can
+  be extended through stable events/components or require private method hooks.
+  Prototype rendering a harmless label/bar and document close/open, target
+  switch, block removal, and UI recreation lifecycles. If either pane has no
+  viable extension point, report the limitation and evaluate a plugin-owned
+  overlay anchored near the original UI before committing to internals.
+
+Job 3 - Control Panel display
+  Implement the selected-block ThermalEnergy section, preferring native game
+  bar styling and controls. Bind it to the selected block's tracked state,
+  refresh on selection/state changes, and dispose/unbind when the pane closes
+  or selection changes. Confirm it does not alter vanilla controls or values.
+
+Job 4 - Welder/grinder target display
+  Implement the thermatic underlay/adjacent bar for the currently targeted
+  block. Preserve the vanilla integrity bar's visibility and interaction.
+  Update on target changes and hide when no supported block is targeted.
+
+Job 5 - In-game verification
+  Check both tools, supported and unsupported blocks, initialized/uninitialized
+  values, low integrity, multiple block types with different T_l, target and
+  selection changes, panel reopen, save/reload, and invalid or edge values.
+  Capture screenshots and record the tested game build and exact UI hook used.
+
+Acceptance criteria
+-------------------
+- The in-world target UI visibly distinguishes ThermalEnergy from integrity.
+- The Control Panel shows "ThermalEnergy", current MJ / T_l MJ, temperature K,
+  and a bar normalized to the same T_l.
+- Both views refer to the same tracked block state and update as selection/
+  target changes.
+- Unsupported or uninitialized blocks are labeled unavailable, never falsely
+  shown as 0 MJ.
+- No thermal simulation, energy mutation, or event behavior is introduced.
+- UI hooks are documented with tested game build and lifecycle limitations.
+
+Current status
+--------------
+Proposal only. The runtime UI extension points and temperature derivation have
+not yet been verified against the installed game build. Recommended first
+implementation milestone is Job 1 plus the Job 2 research spike, before UI
+integration is treated as feasible.

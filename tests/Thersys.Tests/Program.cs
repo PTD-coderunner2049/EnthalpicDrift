@@ -226,6 +226,24 @@ var tests = new (string Name, Func<bool> Run)[]
             && Math.Abs(profiles[0].InitialThermalEnergy - initial) < 1e-9 && Near(initial, 8.798)
             && Near(profiles[0].Thresholds.C_s, 89.57);
     }),
+    ("Thermal display data uses C_m for energy range and T_l for temperature limit", () =>
+    {
+        RawBakeStore.Publish(new BakeResult([new BlockComposition("display", "Display", [new("1", "Iron", 100), new("2", "Silicon", 20)])], []), new Dictionary<string, string>());
+        var thresholds = ThresholdCalculator.Calculate(example, ThersysThermalTable.Default, 0.30, 0.8);
+        var profile = new BlockThermalProfile("display", "Display", 120, thresholds,
+            TemperatureLookup.FromEnergy(thresholds.C_s, example, ThersysThermalTable.Default), 8.798);
+        var state = new BlockThermalState { IsInitialized = true, ThermalEnergy = thresholds.C_m / 2 };
+        var display = ThermalEnergyDisplayData.Create(state, profile);
+        bool good = display.IsAvailable && Near(display.EnergyLimitMj, thresholds.C_m, 1e-9)
+            && display.LimitTemperatureK == thresholds.T_l && Near(display.Progress, 0.5, 1e-9)
+            && Near(display.CurrentTemperatureK, TemperatureLookup.FromEnergy(state.ThermalEnergy, example, ThersysThermalTable.Default), 1e-9)
+            && display.FormatEnergy().EndsWith(" MJ", StringComparison.Ordinal)
+            && display.FormatTemperature().EndsWith(" K", StringComparison.Ordinal);
+        state.ThermalEnergy = thresholds.C_m * 2;
+        good &= ThermalEnergyDisplayData.Create(state, profile).Progress == 1;
+        good &= !ThermalEnergyDisplayData.Create(new BlockThermalState(), profile).IsAvailable;
+        return good;
+    }),
 };
 
 int failed = 0;
