@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace EnthalpicDrift.Thersys.Shared;
 
-/// <summary>Live settings loaded from config.json on the engine thread.</summary>
+/// <summary>Live, deployment-wide settings loaded from config.jsonc on the engine thread.</summary>
 public static class SharedConfig
 {
     public const string ConfigFileName = "config.jsonc";
@@ -21,9 +21,10 @@ public static class SharedConfig
         string path = Path.Combine(folder, ConfigFileName);
         try
         {
+            Directory.CreateDirectory(folder);
             if (!File.Exists(path))
             {
-                File.WriteAllText(path, new ModConfig().ToJson());
+                WriteDefaultConfig(path);
                 log($"Created {path} with default settings.");
             }
 
@@ -32,7 +33,26 @@ public static class SharedConfig
             _path = path;
             _stamp = stamp; // report malformed content once, then retry after the next edit
 
-            var next = ModConfig.Parse(File.ReadAllText(path), log);
+            ModConfig next;
+            try
+            {
+                next = ModConfig.Parse(File.ReadAllText(path), log);
+            }
+            catch (JsonException ex)
+            {
+                next = new ModConfig();
+                WriteDefaultConfig(path);
+                _stamp = File.GetLastWriteTimeUtc(path);
+                log($"config.jsonc was damaged and has been rebuilt with default settings: {ex.Message}");
+            }
+
+            if (next.Toggles.ResetParameter)
+            {
+                next = new ModConfig();
+                WriteDefaultConfig(path);
+                _stamp = File.GetLastWriteTimeUtc(path);
+                log("ResetParameter was enabled; all settings were reset to defaults and the toggle was cleared.");
+            }
             Current = next;
             bool enabled = !next.Toggles.SimBreaker;
             if (enabled != SimEnabled)
@@ -43,9 +63,16 @@ public static class SharedConfig
             Revision++;
             log("config.jsonc loaded.");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             log($"config.jsonc not applied, keeping previous settings: {ex.Message}");
         }
+    }
+
+    private static void WriteDefaultConfig(string path)
+    {
+        string temp = path + ".tmp";
+        File.WriteAllText(temp, ModConfig.DefaultJsonc);
+        File.Move(temp, path, overwrite: true);
     }
 }
