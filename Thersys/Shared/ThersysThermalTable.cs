@@ -102,17 +102,29 @@ public sealed class ThersysThermalTable
     public double EnergyAt(int row, Material m) => Energy[row, (int)m];
     public double MeltingPoint(Material m) => Melting[(int)m];
 
-    public double SolidusEnergy(Material m) => EnergyAt(MeltingRow(m), m);
-    public double LiquidusEnergy(Material m) => EnergyAt(MeltingRow(m) + 1, m);
+    public double SolidusEnergy(Material m) => EnergyAt(SolidusRow(MeltingPoint(m)), m);
+    public double LiquidusEnergy(Material m) => EnergyAt(SolidusRow(MeltingPoint(m)) + 1, m);
 
     /// <summary>MJ/kg.</summary>
     public double LatentHeat(Material m) => LiquidusEnergy(m) - SolidusEnergy(m);
 
-    private int MeltingRow(Material m)
+    /// <summary>N_y: the energy (MJ) a whole block holds at a row.</summary>
+    public double BlockEnergy(int row, IReadOnlyList<double> massByMaterial)
+    {
+        double sum = 0;
+        for (int x = 0; x < MaterialCount; x++)
+            sum += massByMaterial[x] * Energy[row, x];
+        return sum;
+    }
+
+    /// <summary>First row at a temperature; at a melting point that is the solidus row.</summary>
+    public int RowAt(double temperature)
     {
         for (int row = 0; row < EnergyTemperatures.Count; row++)
-            if (EnergyTemperatures[row] == MeltingPoint(m))
+            if (EnergyTemperatures[row] == temperature)
                 return row;
-        throw new InvalidOperationException($"No E(T) row at the melting point of {m}.");
+        throw new ArgumentException($"No E(T) row at {temperature} K.");
     }
+
+    public int SolidusRow(double meltingPoint) => RowAt(meltingPoint);
 }

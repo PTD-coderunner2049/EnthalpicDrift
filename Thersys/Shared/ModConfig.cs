@@ -7,7 +7,7 @@ namespace EnthalpicDrift.Thersys.Shared;
 public sealed record Modifiers
 {
     public double X { get; init; } = 0.35;    // meltdown share of block mass
-    public double O { get; init; } = 0.8;     // overheated threshold, share of Cm
+    public double O { get; init; } = 0.8;     // overheated threshold, share of C_m
     public double Oup { get; init; } = 1.9;   // overheated performance boost
     public double Zup { get; init; } = 3;     // freezed performance boost
     public double Zdup { get; init; } = 1.5;  // freezed external damage
@@ -19,6 +19,7 @@ public sealed record Modifiers
 public sealed record Toggles
 {
     public bool RawBake { get; init; } = true;
+    public bool ThermalProfileBake { get; init; } = true;
     public bool UseBakeCache { get; init; } = true;
     public bool ExportCsv { get; init; } = true;
 }

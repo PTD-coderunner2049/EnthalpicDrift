@@ -1,4 +1,7 @@
+using EnthalpicDrift.Thersys;
 using EnthalpicDrift.Thersys.Baker;
+using EnthalpicDrift.Thersys.Enthalpy;
+using EnthalpicDrift.Thersys.Temperature;
 using EnthalpicDrift.Thersys.Shared;
 
 // Ore "fe" and "si" (1 kg); 2 fe -> 1 plate; 1 plate + 3 si -> 2 motor.
@@ -18,6 +21,12 @@ var recipes = new[]
 };
 BakeResult Bake(params ItemAmountData[] parts) => RawRecipeBaker.Bake([new BlockData("b", "Block", parts)], items, recipes);
 double Kg(BakeResult r, string id) => r.Compositions[0].Materials.Single(m => m.ItemId == id).MassKg;
+
+// Design doc example: 100 kg Fe + 20 kg Si.
+var example = new double[ThersysThermalTable.MaterialCount];
+example[(int)Material.Fe] = 100;
+example[(int)Material.Si] = 20;
+static bool Near(double actual, double expected, double within = 0.05) => Math.Abs(actual - expected) <= within;
 
 // Add a line per test. Run: dotnet run --project tests\Thersys.Tests
 var tests = new (string Name, Func<bool> Run)[]
@@ -103,6 +112,41 @@ var tests = new (string Name, Func<bool> Run)[]
         ok &= !SharedConfig.Current.Toggles.ExportCsv; // last good settings stay
         Directory.Delete(dir, true);
         return ok;
+    }),
+    ("Thresholds of the doc example", () =>
+    {
+        var c = ThresholdCalculator.Calculate(example, ThersysThermalTable.Default, 0.30, 0.8);
+        return Near(c.C_z, 1.286, 0.001) && Near(c.C_f, 7.67, 0.001) && Near(c.C_m, 179.14) && Near(c.C_s, 143.32)
+            && Near(c.C_l, 199.92) && c.T_l == 1768;
+    }),
+    ("A share met by the first material stops at its melting point", () =>
+        ThresholdCalculator.Calculate(example, ThersysThermalTable.Default, 0.10, 0.8).T_l == 1687),
+    ("Materials sharing a melting row use a weighted latent heat", () =>
+    {
+        var mass = new double[ThersysThermalTable.MaterialCount];
+        mass[(int)Material.Cu] = 10;
+        mass[(int)Material.Au] = 30;
+        var table = ThersysThermalTable.Default;
+        var c = ThresholdCalculator.Calculate(mass, table, 0.5, 0.8);
+        double solid = table.BlockEnergy(table.RowAt(1358), mass);
+        double latent = (10 * table.LatentHeat(Material.Cu) + 30 * table.LatentHeat(Material.Au)) / 40;
+        return c.T_l == 1358 && Near(c.C_m, solid + 20 * latent, 1e-9);
+    }),
+    ("T(E) of the doc example, a plateau and both ends", () =>
+    {
+        double T(double e) => TemperatureLookup.FromEnergy(e, example, ThersysThermalTable.Default);
+        return Near(T(100), 1309.7, 0.1) && T(143.32) == 1687 && T(0) == 0 && T(1e9) == 2180;
+    }),
+    ("Thermal profiles skip incompatible blocks and follow the modifiers", () =>
+    {
+        var blocks = new[]
+        {
+            new BlockRawMaterials("ok", "Block", example, null),
+            new BlockRawMaterials("no", "Other", example, "unsupported material"),
+        };
+        var profiles = ThermalProfileBaker.Bake(blocks, new Modifiers { X = 0.30, O = 0.5 });
+        return profiles.Count == 1 && profiles[0].BlockId == "ok" && profiles[0].TotalKg == 120
+            && Near(profiles[0].Thresholds.C_s, 89.57);
     }),
 };
 
