@@ -101,15 +101,16 @@ var tests = new (string Name, Func<bool> Run)[]
         var file = Path.Combine(dir, SharedConfig.ConfigFileName);
         SharedConfig.Refresh(dir, _ => { });
         bool created = File.Exists(file) && SharedConfig.SimEnabled;
-        File.WriteAllText(file, "{ \"toggles\": { \"exportCsv\": false } }");
+        File.WriteAllText(file, "{ \"toggles\": { \"simBreaker\": true, \"exportCsv\": false } }");
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(5));
-        File.WriteAllText(Path.Combine(dir, SharedConfig.BreakerFileName), "");
         SharedConfig.Refresh(dir, _ => { });
         bool ok = created && !SharedConfig.SimEnabled && !SharedConfig.Current.Toggles.ExportCsv;
         File.WriteAllText(file, "broken");
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(10));
         SharedConfig.Refresh(dir, _ => { });
-        ok &= !SharedConfig.Current.Toggles.ExportCsv; // last good settings stay
+        // A damaged file is rebuilt, so every setting returns to its default.
+        ok &= SharedConfig.SimEnabled && SharedConfig.Current.Toggles.ExportCsv
+            && File.ReadAllText(file) == ModConfig.DefaultJsonc;
         Directory.Delete(dir, true);
         return ok;
     }),
