@@ -21,7 +21,8 @@ internal static class ThermalProfileBaker
                 continue;
             var t = ThresholdCalculator.Calculate(block.MassKg, table, modifiers.X, modifiers.O);
             profiles.Add(new(block.BlockId, block.BlockName, block.TotalKg, t,
-                TemperatureLookup.FromEnergy(t.C_s, block.MassKg, table)));
+                TemperatureLookup.FromEnergy(t.C_s, block.MassKg, table),
+                table.BlockEnergy(table.RowAt(293.15), block.MassKg)));
         }
         return profiles;
     }

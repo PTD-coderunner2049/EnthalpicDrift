@@ -1,0 +1,97 @@
+THERMAL ENERGY PER PLACED BLOCK
+================================
+
+Goal
+----
+Every supported block in the loaded world has a ThermalEnergy value in MJ.
+The value is initialized to the block's material energy at 293.15 K when the
+block first becomes functional, and then persists with that world across save,
+close, and reload. This scope does not implement flags or thermal behavior.
+
+Decisions
+---------
+- The single code name is ThermalEnergy. It is absorbed/stored energy in MJ.
+- Initialization is once per placed block. Damage, grinding short of complete
+  destruction, and rebuilding integrity do not reset it.
+- A destroyed block's state is removed. A subsequently placed block starts a
+  new state.
+- Uninitialized is distinct from 0 MJ.
+- A block that is nonfunctional because of low integrity retains its energy.
+- Supported/modded blocks use their baked recipe material profile. Blocks with
+  unsupported raw materials have no thermal profile and are outside this scope.
+- Profile rebakes and SimBreaker toggles do not reset live values.
+- A block added before its profile exists is initialized once the profile is
+  available and the block has reached functional build progress.
+- A world switch clears active state and loads the new world's persisted data.
+- On world load, saved values are restored. A block in the save without a
+  matching persisted entry is initialized from its saved build state: this
+  resolves blocks that were previously functional and later ground below the
+  functional threshold while the plugin was not running.
+
+Persistence proposal
+--------------------
+Use a plugin-owned, per-world sidecar file, written atomically and keyed by the
+game's persistent world/save identity. Store one record per placed block with
+ThermalEnergy and enough identity data to match it after reload. Keep this
+persistence adapter in Game/Thersys and the data/store rules in Thersys so the
+logic remains testable without game assemblies.
+
+The installed SE2 build (4.1.1.97) exposes CubeGridComponent block enumeration,
+added/removed block information, block build progress, and persistent grid ID
+data. The identity adapter will use persistent grid ID plus block cell position
+and definition ID as its initial matching key. Grid split/merge and block
+replacement behavior must be checked in game; the adapter must migrate keys
+when a surviving block changes grid or local coordinates. A save/load test is
+required before this is treated as complete persistence.
+
+Implementation status
+--------------------
+Jobs 1 and 2 are implemented and pass the no-game test executable. Jobs 3 and 4
+are wired in code: the tracker scans the active server session (or client when
+there is no local server), restores by persistent world GUID, tracks blocks by
+grid ID/cell/definition, and writes an atomic sidecar under the user's
+SpaceEngineers2 application data folder. The project builds against the
+installed 4.1.1.97 assemblies. Live save/reload and grid split/merge behavior
+remain to be verified in game; until then the matching key is provisional.
+
+Implementation plan
+-------------------
+Job 1 — Thermal value and state lifecycle
+  Add InitialThermalEnergy to baked block profiles. Store ThermalEnergy on
+  BlockThermalState. Use a plain-data BlockThermalStateStore with explicit
+  initialized state, idempotent initialization, updates that preserve state,
+  removal, and world reset. Add tests for these rules and profile rebakes.
+
+Job 2 — Persistence data format
+  Add a plain-data world snapshot format and atomic read/write adapter. Validate
+  malformed, partial, stale, and empty snapshots. Test round trips and ensure
+  data for one world cannot be loaded as another world's data.
+
+Job 3 — Game block identity and world binding
+  Add the Game adapter that enumerates blocks, derives persistent block keys,
+  finds the world/save identity, and reconciles loaded blocks with the snapshot.
+  Confirm thread/session ownership and split/merge behavior in game before
+  relying on the key. (Code is present; live verification remains.)
+
+Job 4 — Live tracking and persistence writes
+  Observe block add/remove and build-progress changes; initialize supported
+  blocks once at the functional construction threshold; save changes and
+  periodically checkpoint state. Keep low-integrity blocks tracked. Clear
+  active state on world switch. (Code is present; live verification remains.)
+
+Job 5 — End-to-end validation
+  Verify all supported blocks in a loaded world have a state; save/reload
+  preserves energy; destruction and replacement produce a fresh state; config
+  rebake and SimBreaker toggles preserve values; unsupported blocks are skipped.
+  Test copy/paste, blueprints, projections, creative instant placement, and grid
+  split/merge in game.
+
+Acceptance criteria
+-------------------
+- Every supported block in the loaded world has an initialized ThermalEnergy.
+- A functional block's first value equals its material profile's energy at
+  293.15 K; loaded blocks without a saved value get the same initial value.
+- Saving and reloading the same world restores each surviving block's value.
+- Destroying a block deletes its value; replacing it starts a new value.
+- Profile/config changes and SimBreaker toggles never reset live values.
+- No flags, UI, radiation, conduction, or other thermal behaviors are included.
