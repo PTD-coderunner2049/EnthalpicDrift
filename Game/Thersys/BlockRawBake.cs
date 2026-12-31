@@ -41,13 +41,33 @@ internal static class BlockRawBake
         }
         _done = true;
 
-        var result = RawRecipeBaker.Bake(blocks, items, recipes);
-        Compositions = result.Compositions.ToDictionary(p => p.BlockId);
+        string fingerprint = RawBakeCache.Fingerprint(blocks, items, recipes);
+        var result = RawBakeCache.TryRead(fingerprint);
+        if (result != null)
+        {
+            Compositions = result.Compositions.ToDictionary(p => p.BlockId);
+            Log.Write($"Loaded {result.Compositions.Count} block compositions from cache.");
+            WriteReview(folder: null, result, blocks.Count, recipes.Count, watch.ElapsedMilliseconds, fromCache: true);
+            return;
+        }
 
-        var folder = Path.Combine(Path.GetDirectoryName(Log.Path)
+        result = RawRecipeBaker.Bake(blocks, items, recipes);
+        Compositions = result.Compositions.ToDictionary(p => p.BlockId);
+        RawBakeCache.Write(fingerprint, result);
+
+        WriteReview(Path.Combine(Path.GetDirectoryName(Log.Path)
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpaceEngineers2", Log.Short),
-            "BakerReviews");
-        Log.Write($"Block compositions: {result.Compositions.Count} of {blocks.Count} baked from {recipes.Count} recipes in {watch.ElapsedMilliseconds} ms.");
+            "Baker"), result, blocks.Count, recipes.Count, watch.ElapsedMilliseconds, fromCache: false);
+    }
+
+    private static void WriteReview(string? folder, BakeResult result, int blockCount, int recipeCount,
+        long elapsedMilliseconds, bool fromCache)
+    {
+        if (folder == null)
+            folder = Path.Combine(Path.GetDirectoryName(Log.Path)
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpaceEngineers2", Log.Short),
+                "Baker");
+        Log.Write($"Block compositions: {result.Compositions.Count} of {blockCount} {(fromCache ? "loaded from cache" : "baked")} from {recipeCount} recipes in {elapsedMilliseconds} ms.");
         try
         {
             RawRecipeCsv.Write(folder, result);

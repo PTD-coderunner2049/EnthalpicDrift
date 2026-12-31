@@ -36,7 +36,7 @@ tools/                    game finder, launcher, Harmony licence
 
 It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
 
-**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\EnthalpicDrift_SimulationLog\Bakerreviews\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The heat calculations are not written yet.
+**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Cache\RawBake\`. The heat calculations are not written yet.
 
 ## Code rules
 
