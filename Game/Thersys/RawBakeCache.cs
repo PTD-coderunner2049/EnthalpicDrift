@@ -9,6 +9,9 @@ namespace EnthalpicDrift.Game.Thersys;
 /// <summary>Persistent cache for the result of the raw-material bake.</summary>
 internal static class RawBakeCache
 {
+    // Raise this whenever RawRecipeBaker or BakeResult changes, so old cache files are ignored.
+    private const int BakerVersion = 1;
+
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
 
     public static string Fingerprint(IEnumerable<BlockData> blocks,
@@ -17,6 +20,7 @@ internal static class RawBakeCache
         // The inputs are sorted so dictionary/enumeration order cannot invalidate a cache.
         var snapshot = new
         {
+            Version = BakerVersion,
             Blocks = blocks.OrderBy(x => x.Id, StringComparer.Ordinal),
             Items = items.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Value),
             Recipes = recipes.OrderBy(x => x.Id, StringComparer.Ordinal),
