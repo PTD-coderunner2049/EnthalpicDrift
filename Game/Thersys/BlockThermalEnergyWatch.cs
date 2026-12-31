@@ -10,7 +10,7 @@ using SE2Core;
 namespace EnthalpicDrift.Game.Thersys;
 
 /// <summary>Tracks initialized thermal values and saves them in a sidecar keyed to the world GUID.</summary>
-internal static class BlockThermalEnergyTracker
+internal static class BlockThermalEnergyWatch
 {
     private static Guid? _worldId;
     private static string? _path;
@@ -94,9 +94,32 @@ internal static class BlockThermalEnergyTracker
     {
         Reset();
         _worldId = worldId;
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SpaceEngineers2", Log.Short, "ThermalEnergy");
+        string logRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "SpaceEngineers2", Log.Short);
+        string root = Path.Combine(logRoot, "Trackers", "ThermalWatcher");
+        Directory.CreateDirectory(root);
         _path = Path.Combine(root, worldId.ToString("N") + ".json");
+
+        // Preserve snapshots from both earlier folder layouts when changing naming.
+        string[] legacyPaths =
+        [
+            Path.Combine(logRoot, "Watcher", "ThermalWatcher", worldId.ToString("N") + ".json"),
+            Path.Combine(logRoot, "ThermalEnergy", worldId.ToString("N") + ".json"),
+        ];
+        foreach (string legacyPath in legacyPaths)
+        {
+            if (File.Exists(_path) || !File.Exists(legacyPath))
+                continue;
+            try
+            {
+                File.Move(legacyPath, _path);
+                Log.Write($"Migrated thermal-energy snapshot from {Path.GetDirectoryName(legacyPath)} to {root}.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"Could not migrate legacy thermal-energy snapshot: {ex.Message}");
+            }
+        }
     }
 
     private static void Save()

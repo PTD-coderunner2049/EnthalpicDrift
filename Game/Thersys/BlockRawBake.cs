@@ -72,9 +72,8 @@ internal static class BlockRawBake
         RawBakeCache.Write(fingerprint, result);
         Publish(result);
 
-        WriteReview(Path.Combine(Path.GetDirectoryName(Log.Path)
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpaceEngineers2", Log.Short),
-            "Baker"), result, blocks.Count, recipes.Count, watch.ElapsedMilliseconds, fromCache: false);
+        WriteReview(BakerOutputPaths.GetFolder("RawBaker"), result, blocks.Count, recipes.Count,
+            watch.ElapsedMilliseconds, fromCache: false);
     }
 
     private static void Publish(BakeResult result)
@@ -90,9 +89,7 @@ internal static class BlockRawBake
         long elapsedMilliseconds, bool fromCache)
     {
         if (folder == null)
-            folder = Path.Combine(Path.GetDirectoryName(Log.Path)
-                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpaceEngineers2", Log.Short),
-                "Baker");
+            folder = BakerOutputPaths.GetFolder("RawBaker");
         Log.Write($"Block compositions: {result.Compositions.Count} of {blockCount} {(fromCache ? "loaded from cache" : "baked")} from {recipeCount} recipes in {elapsedMilliseconds} ms.");
         if (!SharedConfig.Current.Toggles.ExportCsv)
             return;

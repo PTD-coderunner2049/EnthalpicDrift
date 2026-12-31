@@ -1,0 +1,28 @@
+04:34:53.691 [EnthalpicDrift_SimulationLog] ⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com
+         --- ProtoDevon Consortium ---
+  Plugin loaded; waiting for the game engine.
+04:34:56.129 [EnthalpicDrift_SimulationLog] Reference check: checked 43 game types and 44 game members, 0 changed (0 not checkable standalone)
+04:34:56.612 [EnthalpicDrift_SimulationLog] game 4.1.1.97
+04:34:56.612 [EnthalpicDrift_SimulationLog] Feature "RawBaker": ON (0 hooks)
+04:34:56.612 [EnthalpicDrift_SimulationLog] Feature "ThermalProfileBaker": ON (0 hooks)
+04:34:56.612 [EnthalpicDrift_SimulationLog] Feature "BlockThermalEnergy": ON (0 hooks)
+04:34:56.612 [EnthalpicDrift_SimulationLog] Feature "ThermalEnergy control-panel UI prototype": ON (2 hooks)
+04:34:59.241 [EnthalpicDrift_SimulationLog] config.jsonc loaded.
+04:34:59.243 [EnthalpicDrift_SimulationLog] PROTOTYPE ACTIVE: game-thread tick is running.
+04:36:33.042 [EnthalpicDrift_SimulationLog] Client session attached.
+04:36:33.042 [EnthalpicDrift_SimulationLog] Server session attached.
+04:36:33.107 [EnthalpicDrift_SimulationLog] RawBake store: 364 of 364 baked blocks usable.
+04:36:33.108 [EnthalpicDrift_SimulationLog] Loaded 364 block compositions from cache.
+04:36:33.108 [EnthalpicDrift_SimulationLog] Block compositions: 364 of 364 loaded from cache from 66 recipes in 64 ms.
+04:36:33.113 [EnthalpicDrift_SimulationLog] Block compositions written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Baker
+04:36:33.151 [EnthalpicDrift_SimulationLog] Block thermal profiles: 364 baked in 38 ms (X = 0.35, O = 0.8).
+04:36:33.156 [EnthalpicDrift_SimulationLog] Block thermal profiles written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Baker
+04:36:33.223 [EnthalpicDrift_SimulationLog] Restored 17955 thermal-energy values for world 6a938337-638a-4a04-98cf-28ec99362141.
+04:39:11.659 [EnthalpicDrift_SimulationLog] Thermal UI prototype: attached to ControlPanelRightScreen.
+04:39:17.993 [EnthalpicDrift_SimulationLog] Thermal UI prototype: detached from ControlPanelRightScreen.
+04:39:19.933 [EnthalpicDrift_SimulationLog] Thermal UI prototype: attached to ControlPanelRightScreen.
+04:39:47.791 [EnthalpicDrift_SimulationLog] Thermal UI prototype: detached from ControlPanelRightScreen.
+04:39:52.760 [EnthalpicDrift_SimulationLog] Thermal UI prototype: attached to ControlPanelRightScreen.
+04:40:05.227 [EnthalpicDrift_SimulationLog] Thermal UI prototype: detached from ControlPanelRightScreen.
+04:40:09.298 [EnthalpicDrift_SimulationLog] Client session gone.
+04:40:09.298 [EnthalpicDrift_SimulationLog] No server session (menu, or joined someone else's game).
