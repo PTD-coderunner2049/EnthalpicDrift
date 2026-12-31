@@ -1,0 +1,51 @@
+BLOCK COMPOSITION BAKE - TECHNICAL SOLUTION
+Branch: module/thersys        Written: 2026-12-31
+
+GOAL
+For every block type, list the raw materials it is made of and their mass, baked on world load
+and exported for review.
+
+FLOW
+1. Trigger  Game/Hooks.cs runs the "Block composition bake" feature on the plugin tick. A new client
+            session means a new world: bake once. (The client session exists when hosting and when
+            joining.) If definitions are empty, retry about once a second, up to 30 times.
+2. Read     Game/Thersys/DefinitionReader.cs, from Singleton<DefinitionManager>:
+              CubeBlockDefinition.Items               components of each block
+              ItemConverterDefinition.RecipeDefinitions  recipes that converters offer
+              ItemDefinition.Type                     "Ore" = raw material
+              ItemDefinition MassPerUnit (or Mass)    kg per unit
+            The result is copied into plain records (Thersys/Baker/RecipeData.cs).
+3. Expand   Thersys/Baker/RawRecipeBaker.cs replaces each component with its recipe inputs,
+            recursively, until only ores remain. Results are cached per item.
+4. Store     BlockRawBake.Compositions, an in-memory dictionary keyed by block definition GUID.
+            Rebuilt each world load. No database.
+5. Export   %APPDATA%\SpaceEngineers2\EnthalpicDrift\EnthalpicDrift_SimulationLog\Baker\
+              BlockCompositions.csv   BlockName, BlockId, RawMaterial, MassKg (one row per pair)
+              Contaminated.csv          skipped blocks, and items with more than one recipe
+            Both are overwritten on each world load.
+
+RULES
+- Amounts are proportional (recipe input / output quantity). No batch rounding.
+- Block component amounts are rounded up to whole units, as components are whole.
+- Expansion stops at an ore, even if some recipe could also produce that ore.
+- Several recipes for one item: the one with the least raw mass wins, ties by recipe GUID.
+  Byproducts get no credit; the full inputs count toward the item being made.
+- A block with a missing recipe, a cycle or an unknown unit mass is skipped and reported,
+  never exported with a partial total.
+- Same-named blocks can be different size variants; use BlockId to tell them apart.
+
+VERIFICATION STATUS
+Done:     Thersys tests pass, including 5 new ones (run here on .NET 8; the project targets 9).
+          Game/ code compiles against hand-written stand-ins for the game types.
+Not done: compile against the real game DLLs, and any in-game run.
+Signature source: a public plugin built against game 4.1.1.97
+          (github.com/TLmaK0/se2-auto-fabrication) and Keen's Se2PrototypeHubandSkill cookbook.
+Uncertain: the name of the unit-mass member (read by reflection; if absent, the plugin log lists
+          the item's members and blocks are reported as "no unit mass"), and the block
+          DisplayName member.
+
+CHECK IN GAME
+1. run-game.ps1, load a world, open the newest log, find "Block compositions: N of M baked".
+2. Compare 3 blocks in the CSV with the in-game build and production screens.
+3. Review Contaminated.csv, especially "recipe choice" rows.
+4. List any ore outside the design doc's 12 materials.

@@ -1,3 +1,4 @@
+using EnthalpicDrift.Thersys.Shared;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
@@ -8,16 +9,23 @@ namespace EnthalpicDrift;
 /// <summary>Minimal SE2 plugin entry point. Keep constructor work safe for the bootstrap process.</summary>
 public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
 {
+    private static readonly string DeployFolder =
+        System.IO.Path.GetDirectoryName(typeof(EnthalpicDriftPlugin).Assembly.Location) ?? AppContext.BaseDirectory;
+
     private readonly Timer _timer;
     private bool _installed;
     private bool _reportedActive;
     private int _tickQueued;
     private volatile bool _disposed;
 
-    public EnthalpicDriftPlugin(PluginHost host)
+    public EnthalpicDriftPlugin()
     {
-        Log.Init("EnthalpicDrift");
-        Log.Write("Plugin loaded; waiting for the game engine.");
+        Log.Init("EnthalpicDrift_SimulationLog");
+        Log.Write(
+        "⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com\n" +
+        "         --- ProtoDevon Consortium ---\n" +
+        "  Plugin loaded; waiting for the game engine."
+        );
         _timer = new Timer(_ => Pump(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1));
     }
 
@@ -43,7 +51,12 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                             return;
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
-                        global::EnthalpicDrift.Game.Hooks.Tick();
+
+                        // Toggle SimBreaker in config.jsonc to stop or resume the mod.
+                        SharedConfig.Refresh(DeployFolder, Log.Write);
+                        if (SharedConfig.SimEnabled)
+                            global::EnthalpicDrift.Game.Hooks.Tick();
+
                         if (!_reportedActive)
                         {
                             _reportedActive = true;

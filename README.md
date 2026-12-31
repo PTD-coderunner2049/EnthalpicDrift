@@ -20,7 +20,8 @@ EnthalpicDriftPlugin.cs   entry point
 Game/                     the only place that reads or writes SE2 (hooks, adapters)
 Thersys/                  logic: heat calculation
   Shared/                 block state, thresholds, flags, material tables
-  Enthalpy/               recipe -> thresholds Cz, Cf, Cs, Cm, Cl
+  Enthalpy/               recipe -> thresholds C_z, C_f, C_s, C_m, C_l
+  Baker/                  block recipe -> ore masses, CSV export
   Temperature/            stored energy -> temperature
   Radiance/               heat lost to surroundings (WIP in the design doc)
   Conduction/             heat between neighbours (WIP in the design doc)
@@ -35,7 +36,11 @@ tools/                    game finder, launcher, Harmony licence
 
 It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
 
-**Status:** `Thersys/` is a skeleton. Its calculations are not written yet, and nothing in game calls it.
+**Settings** live next to the deployed DLL (`bin\Deploy`): `config.jsonc` (toggles, modifiers, ore names; created on first run, reloaded on save). The file is shared by every world using this deployed plugin. Set `Toggles.SimBreaker` to `true` to stop the mod, or `false` to resume it. If the file is malformed or contains unknown keys, it is rebuilt with defaults. Set `Toggles.ResetParameter` to `true` and save to reset all settings once; the toggle clears itself. Comments and trailing commas are supported.
+
+**Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
+
+**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Cache\RawBake\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
 
 ## Code rules
 
