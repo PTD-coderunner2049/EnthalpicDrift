@@ -31,7 +31,82 @@ static bool Near(double actual, double expected, double within = 0.05) => Math.A
 // Add a line per test. Run: dotnet run --project tests\Thersys.Tests
 var tests = new (string Name, Func<bool> Run)[]
 {
-    ("A new block carries no flag", () => new BlockState().Flag == ThermalFlag.None),
+    ("A new block thermal state carries no flag", () => new BlockThermalState().Flag == ThermalFlag.None),
+    ("Block thermal state distinguishes uninitialized from zero energy", () =>
+    {
+        BlockThermalStateStore.Clear();
+        var state = BlockThermalStateStore.GetOrCreate("zero");
+        bool before = !state.IsInitialized && state.ThermalEnergy == 0;
+        bool initialized = BlockThermalStateStore.TryInitialize("zero", 0);
+        bool after = state.IsInitialized && state.ThermalEnergy == 0;
+        BlockThermalStateStore.Clear();
+        return before && initialized && after;
+    }),
+    ("Block thermal state initializes once and survives profile rebakes", () =>
+    {
+        BlockThermalStateStore.Clear();
+        bool first = BlockThermalStateStore.TryInitialize("block", 8.798);
+        bool second = BlockThermalStateStore.TryInitialize("block", 12.0);
+        bool kept = BlockThermalStateStore.TryGet("block", out var state) && state.IsInitialized
+            && Math.Abs(state.ThermalEnergy - 8.798) < 1e-9;
+        BlockThermalStateStore.Clear();
+        return first && !second && kept;
+    }),
+    ("Persisted thermal energy restores as initialized", () =>
+    {
+        BlockThermalStateStore.Clear();
+        bool restored = BlockThermalStateStore.Restore("block", 4.25);
+        bool initDidNotReplace = !BlockThermalStateStore.TryInitialize("block", 8.798);
+        bool kept = BlockThermalStateStore.TryGet("block", out var state) && state.IsInitialized && state.ThermalEnergy == 4.25;
+        BlockThermalStateStore.Clear();
+        return restored && initDidNotReplace && kept;
+    }),
+    ("Removing and replacing a block starts uninitialized", () =>
+    {
+        BlockThermalStateStore.Clear();
+        BlockThermalStateStore.TryInitialize("block", 8.798);
+        bool removed = BlockThermalStateStore.Remove("block");
+        bool fresh = !BlockThermalStateStore.GetOrCreate("block").IsInitialized;
+        BlockThermalStateStore.Clear();
+        return removed && fresh;
+    }),
+    ("Reconciliation removes destroyed loaded blocks but keeps unloaded grids", () =>
+    {
+        BlockThermalStateStore.Clear();
+        BlockThermalStateStore.TryInitialize("10/0,0,0/a", 1);
+        BlockThermalStateStore.TryInitialize("10/1,0,0/a", 2);
+        BlockThermalStateStore.TryInitialize("20/0,0,0/a", 3);
+        BlockThermalStateStore.KeepOnlyInLoadedGrids(new HashSet<string> { "10/0,0,0/a" }, new HashSet<int> { 10 });
+        bool ok = BlockThermalStateStore.TryGet("10/0,0,0/a", out _)
+            && !BlockThermalStateStore.TryGet("10/1,0,0/a", out _)
+            && BlockThermalStateStore.TryGet("20/0,0,0/a", out _);
+        BlockThermalStateStore.Clear();
+        return ok;
+    }),
+    ("Thermal energy snapshot round trips and is scoped to its world", () =>
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var path = Path.Combine(dir, "thermal.json");
+        var snapshot = ThermalEnergySnapshotFile.Create("world-a",
+            [new ThermalEnergyEntry("grid:1/block:2", 0), new ThermalEnergyEntry("grid:1/block:3", 4.25)]);
+        ThermalEnergySnapshotFile.WriteAtomic(path, snapshot);
+        bool roundTrip = ThermalEnergySnapshotFile.TryRead(path, "world-a", out var loaded)
+            && loaded.Blocks.Count == 2 && loaded.Blocks[0].ThermalEnergy == 0 && loaded.Blocks[1].ThermalEnergy == 4.25;
+        bool rejectsOtherWorld = !ThermalEnergySnapshotFile.TryRead(path, "world-b", out _);
+        Directory.Delete(dir, true);
+        return roundTrip && rejectsOtherWorld;
+    }),
+    ("Thermal energy snapshot rejects malformed and duplicate records", () =>
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var path = Path.Combine(dir, "thermal.json");
+        File.WriteAllText(path, "not json");
+        bool malformed = !ThermalEnergySnapshotFile.TryRead(path, "world-a", out _);
+        File.WriteAllText(path, "{\"Version\":1,\"WorldId\":\"world-a\",\"Blocks\":[{\"BlockKey\":\"x\",\"ThermalEnergy\":1},{\"BlockKey\":\"x\",\"ThermalEnergy\":2}]}");
+        bool duplicate = !ThermalEnergySnapshotFile.TryRead(path, "world-a", out _);
+        Directory.Delete(dir, true);
+        return malformed && duplicate;
+    }),
     ("Components expand to ore mass and merge", () =>
     {
         var r = Bake(A("plate", 3), A("motor", 4)); // 6 fe + (4 fe + 6 si)
@@ -101,15 +176,16 @@ var tests = new (string Name, Func<bool> Run)[]
         var file = Path.Combine(dir, SharedConfig.ConfigFileName);
         SharedConfig.Refresh(dir, _ => { });
         bool created = File.Exists(file) && SharedConfig.SimEnabled;
-        File.WriteAllText(file, "{ \"toggles\": { \"exportCsv\": false } }");
+        File.WriteAllText(file, "{ \"toggles\": { \"simBreaker\": true, \"exportCsv\": false } }");
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(5));
-        File.WriteAllText(Path.Combine(dir, SharedConfig.BreakerFileName), "");
         SharedConfig.Refresh(dir, _ => { });
         bool ok = created && !SharedConfig.SimEnabled && !SharedConfig.Current.Toggles.ExportCsv;
         File.WriteAllText(file, "broken");
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(10));
         SharedConfig.Refresh(dir, _ => { });
-        ok &= !SharedConfig.Current.Toggles.ExportCsv; // last good settings stay
+        // A damaged file is rebuilt, so every setting returns to its default.
+        ok &= SharedConfig.SimEnabled && SharedConfig.Current.Toggles.ExportCsv
+            && File.ReadAllText(file) == ModConfig.DefaultJsonc;
         Directory.Delete(dir, true);
         return ok;
     }),
@@ -145,7 +221,9 @@ var tests = new (string Name, Func<bool> Run)[]
             new BlockRawMaterials("no", "Other", example, "unsupported material"),
         };
         var profiles = ThermalProfileBaker.Bake(blocks, new Modifiers { X = 0.30, O = 0.5 });
+        double initial = ThersysThermalTable.Default.BlockEnergy(ThersysThermalTable.Default.RowAt(293.15), example);
         return profiles.Count == 1 && profiles[0].BlockId == "ok" && profiles[0].TotalKg == 120
+            && Math.Abs(profiles[0].InitialThermalEnergy - initial) < 1e-9 && Near(initial, 8.798)
             && Near(profiles[0].Thresholds.C_s, 89.57);
     }),
 };

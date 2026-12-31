@@ -52,10 +52,10 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
 
-                        // Toggle SimBreaker in config.jsonc to stop or resume the mod.
+                        // Keep profile and persistence bookkeeping current. SimBreaker gates
+                        // thermal behavior when the simulation step is connected.
                         SharedConfig.Refresh(DeployFolder, Log.Write);
-                        if (SharedConfig.SimEnabled)
-                            global::EnthalpicDrift.Game.Hooks.Tick();
+                        global::EnthalpicDrift.Game.Hooks.Tick();
 
                         if (!_reportedActive)
                         {

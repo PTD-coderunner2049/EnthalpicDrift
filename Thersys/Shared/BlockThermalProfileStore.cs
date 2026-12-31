@@ -3,7 +3,8 @@ namespace EnthalpicDrift.Thersys.Shared;
 /// <summary>One block type's baked thermal attributes.</summary>
 /// <param name="T_s">Temperature (K) at C_s. For display only, not an input to any flag.</param>
 internal sealed record BlockThermalProfile(
-    string BlockId, string BlockName, double TotalKg, EnthalpyThresholds Thresholds, double T_s);
+    string BlockId, string BlockName, double TotalKg, EnthalpyThresholds Thresholds, double T_s,
+    double InitialThermalEnergy);
 
 /// <summary>
 /// Thermal profiles of the loaded world, keyed by block definition GUID. A block that is not listed takes

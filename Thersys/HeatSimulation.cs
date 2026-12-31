@@ -7,6 +7,6 @@ namespace EnthalpicDrift.Thersys;
 /// </summary>
 internal sealed class HeatSimulation
 {
-    public void Step(IReadOnlyList<BlockState> blocks, double deltaSeconds)
+    public void Step(IReadOnlyList<BlockThermalState> blocks, double deltaSeconds)
         => throw new NotImplementedException();
 }
