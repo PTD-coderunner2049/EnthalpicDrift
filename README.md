@@ -21,6 +21,7 @@ Game/                     the only place that reads or writes SE2 (hooks, adapte
 Thersys/                  logic: heat calculation
   Shared/                 block state, thresholds, flags, material tables
   Enthalpy/               recipe -> thresholds Cz, Cf, Cs, Cm, Cl
+  Baker/                  block recipe -> ore masses, CSV export
   Temperature/            stored energy -> temperature
   Radiance/               heat lost to surroundings (WIP in the design doc)
   Conduction/             heat between neighbours (WIP in the design doc)
@@ -35,7 +36,7 @@ tools/                    game finder, launcher, Harmony licence
 
 It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
 
-**Status:** `Thersys/` is a skeleton. Its calculations are not written yet, and nothing in game calls it.
+**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\EnthalpicDrift_SimulationLog\Bakerreviews\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The heat calculations are not written yet.
 
 ## Code rules
 

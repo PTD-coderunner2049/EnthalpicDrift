@@ -14,18 +14,11 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
     private int _tickQueued;
     private volatile bool _disposed;
 
-    public EnthalpicDriftPlugin(PluginHost host)
+    public EnthalpicDriftPlugin()
     {
-        Log.Init("EnthalDlog");
-        
+        Log.Init("EnthalpicDrift_SimulationLog");
         Log.Write(
         "⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com\n" +
-        "  ██████╗ ███████╗██╗   ██╗ ██████╗ ███╗   ██╗\n" +
-        "  ██╔══██╗██╔════╝ ██║   ██║██╔═══██╗████╗  ██║\n" +
-        "  ██║   ██║█████╗    ██║   ██║██║   ██║██╔██╗ ██║\n" +
-        "  ██║   ██║██╔══╝   ╚██╗ ██╔╝██║   ██║██║╚██╗██║\n" +
-        "  ██████╔╝███████╗ ╚████╔╝ ╚██████╔╝██║ ╚████║\n" +
-        "  ╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═╝  ╚═══╝\n" +
         "         --- ProtoDevon Consortium ---\n" +
         "  Plugin loaded; waiting for the game engine."
         );

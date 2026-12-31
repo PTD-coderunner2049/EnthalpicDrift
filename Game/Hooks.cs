@@ -1,3 +1,4 @@
+using EnthalpicDrift.Game.Thersys;
 using SE2Core;
 
 namespace EnthalpicDrift.Game;
@@ -5,13 +6,15 @@ namespace EnthalpicDrift.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
+    public static Feature BlockCompositions = null!;
+
     public static void Declare()
     {
-        // Define a Feature here for each independent piece of plugin behavior.
+        BlockCompositions = Feature.Define("RawBaker", _ => { });
     }
 
     public static void Tick()
     {
-        // Call each feature's Run(...) here for behavior that needs a game-thread update.
+        BlockCompositions?.Run(BlockRawBake.Tick);
     }
 }
