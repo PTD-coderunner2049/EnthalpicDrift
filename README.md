@@ -36,7 +36,7 @@ tools/                    game finder, launcher, Harmony licence
 
 It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
 
-**Settings** live next to the deployed DLL (`bin\Deploy`): `config.json` (toggles, modifiers, ore names; created on first run, reloaded on save) and `simbreaker.off` (create the file to stop the mod, delete it to resume).
+**Settings** live next to the deployed DLL (`bin\Deploy`): `config.jsonc` (toggles, modifiers, ore names; created on first run, reloaded on save). Set `Toggles.SimBreaker` to `true` to stop the mod, or `false` to resume it. Comments and trailing commas are supported.
 
 **Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
 

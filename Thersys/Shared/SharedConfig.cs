@@ -2,36 +2,22 @@ using System.Text.Json;
 
 namespace EnthalpicDrift.Thersys.Shared;
 
-/// <summary>
-/// The live settings every feature reads. Both files sit next to the plugin DLL:
-/// config.json (edits apply within a second) and simbreaker.off (its presence stops the mod).
-/// Refreshed on the engine thread.
-/// </summary>
+/// <summary>Live settings loaded from config.json on the engine thread.</summary>
 public static class SharedConfig
 {
-    public const string ConfigFileName = "config.json";
-    public const string BreakerFileName = "simbreaker.off";
+    public const string ConfigFileName = "config.jsonc";
 
     private static DateTime _stamp;
     private static string? _path;
 
     public static ModConfig Current { get; private set; } = new();
-
-    /// <summary>False while simbreaker.off exists.</summary>
+    /// <summary>False while the SimBreaker toggle is enabled.</summary>
     public static bool SimEnabled { get; private set; } = true;
-
     /// <summary>Goes up each time a new config is applied, so features know to redo their work.</summary>
     public static int Revision { get; private set; }
 
     public static void Refresh(string folder, Action<string> log)
     {
-        bool enabled = !File.Exists(Path.Combine(folder, BreakerFileName));
-        if (enabled != SimEnabled)
-        {
-            SimEnabled = enabled;
-            log($"Simbreaker: {(enabled ? "OFF" : "ON")}."); // ON = tripped, mod stopped
-        }
-
         string path = Path.Combine(folder, ConfigFileName);
         try
         {
@@ -44,15 +30,22 @@ public static class SharedConfig
             var stamp = File.GetLastWriteTimeUtc(path);
             if (path == _path && stamp == _stamp) return;
             _path = path;
-            _stamp = stamp; // set first: a broken file is reported once, not every tick
+            _stamp = stamp; // report malformed content once, then retry after the next edit
 
-            Current = ModConfig.Parse(File.ReadAllText(path), log);
+            var next = ModConfig.Parse(File.ReadAllText(path), log);
+            Current = next;
+            bool enabled = !next.Toggles.SimBreaker;
+            if (enabled != SimEnabled)
+            {
+                SimEnabled = enabled;
+                log($"Simbreaker: {(enabled ? "OFF" : "ON")}."); // ON = tripped, mod stopped
+            }
             Revision++;
-            log("config.json loaded.");
+            log("config.jsonc loaded.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            log($"config.json not applied, keeping previous settings: {ex.Message}");
+            log($"config.jsonc not applied, keeping previous settings: {ex.Message}");
         }
     }
 }

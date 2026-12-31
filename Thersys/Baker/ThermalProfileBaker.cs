@@ -28,12 +28,12 @@ internal static class ThermalProfileBaker
 
     public static void WriteCsv(string folder, IEnumerable<BlockThermalProfile> profiles)
     {
-        var rows = new StringBuilder("BlockName,BlockId,MassKg,C_z,C_f,C_s,C_m,C_l,T_l,T_s\r\n");
+        var rows = new StringBuilder("BlockName,BlockId,MassKg,C_z,C_f,C_s,C_m,C_l,T_s,T_l\r\n");
         foreach (var p in profiles.OrderBy(p => p.BlockName, StringComparer.Ordinal).ThenBy(p => p.BlockId, StringComparer.Ordinal))
         {
             var t = p.Thresholds;
             rows.Append('"').Append(p.BlockName.Replace("\"", "\"\"")).Append("\",").Append(p.BlockId);
-            foreach (var value in new[] { p.TotalKg, t.C_z, t.C_f, t.C_s, t.C_m, t.C_l, t.T_l, p.T_s })
+            foreach (var value in new[] { p.TotalKg, t.C_z, t.C_f, t.C_s, t.C_m, t.C_l, p.T_s, t.T_l })
                 rows.Append(',').Append(value.ToString("0.###", CultureInfo.InvariantCulture));
             rows.Append("\r\n");
         }

@@ -18,13 +18,14 @@ public sealed record Modifiers
 
 public sealed record Toggles
 {
+    public bool SimBreaker { get; init; } = false;
     public bool RawBake { get; init; } = true;
     public bool ThermalProfileBake { get; init; } = true;
     public bool UseBakeCache { get; init; } = true;
     public bool ExportCsv { get; init; } = true;
 }
 
-/// <summary>Contents of config.json. Missing entries keep their defaults.</summary>
+/// <summary>Contents of config.jsonc. Missing entries keep their defaults.</summary>
 public sealed record ModConfig
 {
     public Toggles Toggles { get; init; } = new();
@@ -54,7 +55,7 @@ public sealed record ModConfig
         double Check(string name, double value, double fallback, double max)
         {
             if (value > 0 && value <= max) return value;
-            warn($"config.json: {name} = {value} is out of range (0, {max}]; using {fallback}.");
+            warn($"config.jsonc: {name} = {value} is out of range (0, {max}]; using {fallback}.");
             return fallback;
         }
 

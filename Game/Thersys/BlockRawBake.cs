@@ -82,7 +82,7 @@ internal static class BlockRawBake
         _result = result;
         _configRevision = SharedConfig.Revision;
         foreach (var ore in RawBakeStore.Publish(result, SharedConfig.Current.OreNames))
-            Log.Write($"Ore matches no material: {ore}. Add it to oreNames in config.json if it should.");
+            Log.Write($"Ore matches no material: {ore}. Add it to oreNames in config.jsonc if it should.");
         Log.Write($"RawBake store: {RawBakeStore.All.Count(b => b.Incompatible == null)} of {RawBakeStore.All.Count} baked blocks usable.");
     }
 
