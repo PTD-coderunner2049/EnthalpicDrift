@@ -6,6 +6,6 @@ namespace EnthalpicDrift.Thersys.Enthalpy;
 internal static class ThresholdCalculator
 {
     /// <param name="massByMaterial">kg per material column.</param>
-    public static EnthalpyThresholds Calculate(IReadOnlyList<double> massByMaterial, MaterialTable table)
+    public static EnthalpyThresholds Calculate(IReadOnlyList<double> massByMaterial, ThersysThermalTable table)
         => throw new NotImplementedException();
 }

@@ -36,6 +36,10 @@ tools/                    game finder, launcher, Harmony licence
 
 It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of the same mod.
 
+**Settings** live next to the deployed DLL (`bin\Deploy`): `config.json` (toggles, modifiers, ore names; created on first run, reloaded on save) and `simbreaker.off` (create the file to stop the mod, delete it to resume).
+
+**Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
+
 **Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Cache\RawBake\`. The heat calculations are not written yet.
 
 ## Code rules

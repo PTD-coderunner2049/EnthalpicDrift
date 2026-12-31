@@ -1,3 +1,4 @@
+using EnthalpicDrift.Thersys.Shared;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
@@ -8,6 +9,9 @@ namespace EnthalpicDrift;
 /// <summary>Minimal SE2 plugin entry point. Keep constructor work safe for the bootstrap process.</summary>
 public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
 {
+    private static readonly string DeployFolder =
+        System.IO.Path.GetDirectoryName(typeof(EnthalpicDriftPlugin).Assembly.Location) ?? AppContext.BaseDirectory;
+
     private readonly Timer _timer;
     private bool _installed;
     private bool _reportedActive;
@@ -48,11 +52,10 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                         try { Sessions.Refresh(); }
                         catch (Exception ex) { Log.Write($"Session refresh failed: {ex.Message}"); }
 
-                        SimBreaker.Refresh();
-                        if (SimBreaker.Enabled)
+                        // Toggle the breaker: create or delete bin\Deploy\simbreaker.off
+                        SharedConfig.Refresh(DeployFolder, Log.Write);
+                        if (SharedConfig.SimEnabled)
                             global::EnthalpicDrift.Game.Hooks.Tick();
-                        //New-Item bin\Deploy\simbreaker.off      # off
-                        //Remove - Item bin\Deploy\simbreaker.off   # on
 
                         if (!_reportedActive)
                         {

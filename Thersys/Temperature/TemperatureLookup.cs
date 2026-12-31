@@ -6,6 +6,6 @@ namespace EnthalpicDrift.Thersys.Temperature;
 internal static class TemperatureLookup
 {
     /// <param name="massByMaterial">kg per material column.</param>
-    public static double FromEnergy(double energy, IReadOnlyList<double> massByMaterial, MaterialTable table)
+    public static double FromEnergy(double energy, IReadOnlyList<double> massByMaterial, ThersysThermalTable table)
         => throw new NotImplementedException();
 }
