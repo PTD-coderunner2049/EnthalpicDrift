@@ -3,8 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using System.Runtime.CompilerServices;
-using SE2Core;
 
 namespace EnthalpicDrift.Game.Thervis;
 
@@ -12,16 +10,12 @@ namespace EnthalpicDrift.Game.Thervis;
 internal static class ThermalEnergyControlPanelProbe
 {
     private const string DetailViewNamespace = "Keen.Game2.Client.UI.TerminalScreen.ControlPanel.BlockDetails.Views.";
-    private const string IntegrityScreenName = "Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreen";
     private static readonly Dictionary<Control, Border> Attached = new();
-    private static readonly Dictionary<Control, Border> IntegrityScreens = new();
 
     private static readonly Dictionary<string, (string Key, Color Color, double Offset)> DetailLabels = new(StringComparer.Ordinal)
     {
         ["FunctionalBlockDetailScreen"] = ("A", Color.FromRgb(25, 120, 190), 0),
-        ["PowerableBlockDetailScreen"] = ("B", Color.FromRgb(35, 145, 95), 58),
         ["ResourceNodeBlockDetailScreen"] = ("C", Color.FromRgb(180, 105, 25), 116),
-        ["ResourceContainerBlockDetailScreen"] = ("D", Color.FromRgb(150, 65, 165), 174),
     };
 
     public static void AttachedPostfix(Visual __instance)
@@ -31,32 +25,6 @@ internal static class ThermalEnergyControlPanelProbe
             if (__instance is not Control screen || screen.GetType().FullName is not { } typeName)
                 return;
 
-            if (string.Equals(typeName, IntegrityScreenName, StringComparison.Ordinal))
-            {
-                if (IntegrityScreens.ContainsKey(screen))
-                    return;
-
-                if (screen is UserControl { Content: Border hudRoot })
-                {
-                    int screenId = RuntimeHelpers.GetHashCode(screen);
-                    if (hudRoot.Child is not { } content || !TryFindIntegrityStack(content, out var statusStack, out int progressIndex))
-                    {
-                        Log.Write($"Thermal UI probe: {typeName} instance={screenId}; no StackPanel containing ProgressBar found; tree={DescribeTree(hudRoot.Child)}.");
-                        return;
-                    }
-
-                    var hudCard = CreateHudCard(screenId);
-                    statusStack.Children.Insert(progressIndex + 1, hudCard);
-                    IntegrityScreens.Add(screen, hudCard);
-                    Log.Write($"Thermal UI probe: inserted [HUD #{screenId}] below integrity ProgressBar; instance={screenId}; dataContext={screen.DataContext?.GetType().FullName ?? "null"}; statusChildren={string.Join(",", statusStack.Children.Select(child => child.GetType().Name))}.");
-                }
-                else
-                {
-                    Log.Write($"Thermal UI probe: {typeName} instance={RuntimeHelpers.GetHashCode(screen)} attached, but expected Border content root; content={(screen as ContentControl)?.Content?.GetType().FullName ?? "null"}.");
-                }
-                return;
-            }
-
             if (!typeName.StartsWith(DetailViewNamespace, StringComparison.Ordinal))
                 return;
             if (Attached.ContainsKey(screen))
@@ -65,7 +33,7 @@ internal static class ThermalEnergyControlPanelProbe
             if (!TryGetRoot(screen, out var root))
             {
                 string? contentType = (screen as ContentControl)?.Content?.GetType().FullName;
-                Log.Write($"Thermal UI probe: detail view {typeName} root content is {contentType ?? "null"}, expected Avalonia Panel; attach skipped.");
+                ThermalAviationUiLog.Write($"Thermal UI probe: detail view {typeName} root content is {contentType ?? "null"}, expected Avalonia Panel; attach skipped.");
                 return;
             }
 
@@ -76,11 +44,11 @@ internal static class ThermalEnergyControlPanelProbe
             var card = CreateCard(label.Key, shortName, label.Color, label.Offset);
             root.Children.Add(card);
             Attached.Add(screen, card);
-            Log.Write($"Thermal UI probe: attached [{label.Key}] inside detail view {typeName}; instance={RuntimeHelpers.GetHashCode(screen)}; parent={screen.Parent?.GetType().FullName ?? "null"}; root={root.GetType().FullName}; children={DescribeChildren(root)}.");
+            ThermalAviationUiLog.Write($"Thermal UI probe: attached [{label.Key}] inside detail view {typeName}; parent={screen.Parent?.GetType().FullName ?? "null"}; root={root.GetType().FullName}; children={DescribeChildren(root)}.");
         }
         catch (Exception ex)
         {
-            Log.Write($"Thermal UI probe attach failed: {ex}");
+            ThermalAviationUiLog.Write($"Thermal UI probe attach failed: {ex}");
         }
     }
 
@@ -90,22 +58,15 @@ internal static class ThermalEnergyControlPanelProbe
         {
             if (__instance is not Control screen)
                 return;
-            if (IntegrityScreens.Remove(screen, out var hudCard))
-            {
-                if (hudCard.Parent is Panel hudParent)
-                    hudParent.Children.Remove(hudCard);
-                Log.Write($"Thermal UI discovery: detached BlockIntegrityScreen instance {RuntimeHelpers.GetHashCode(screen)}.");
-                return;
-            }
             if (!Attached.Remove(screen, out var card))
                 return;
             if (card.Parent is Panel parent)
                 parent.Children.Remove(card);
-            Log.Write($"Thermal UI probe: detached [{GetCardKey(card)}] from detail view {screen.GetType().FullName}.");
+            ThermalAviationUiLog.Write($"Thermal UI probe: detached [{GetCardKey(card)}] from detail view {screen.GetType().FullName}.");
         }
         catch (Exception ex)
         {
-            Log.Write($"Thermal UI probe detach failed: {ex}");
+            ThermalAviationUiLog.Write($"Thermal UI probe detach failed: {ex}");
         }
     }
 
@@ -150,32 +111,6 @@ internal static class ThermalEnergyControlPanelProbe
         statusStack = null!;
         progressIndex = -1;
         return false;
-    }
-
-    private static Border CreateHudCard(int screenId)
-    {
-        return new Border
-        {
-            Child = new StackPanel
-            {
-                Spacing = 2,
-                Children =
-                {
-                    new TextBlock { Text = $"THERMAL PROBE #{screenId}", Foreground = Brushes.White, FontSize = 14, FontWeight = FontWeight.Bold },
-                    new TextBlock { Text = "BELOW INTEGRITY BAR", Foreground = Brushes.White, FontSize = 10 },
-                },
-            },
-            Background = new SolidColorBrush(Color.FromArgb(245, 25, 35, 45)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(205, 75, 45)),
-            BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(7, 4),
-            Margin = new Thickness(0, 4),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Center,
-            MaxWidth = 250,
-            IsHitTestVisible = false,
-        };
     }
 
     private static Border CreateCard(string key, string description, Color color, double offset)

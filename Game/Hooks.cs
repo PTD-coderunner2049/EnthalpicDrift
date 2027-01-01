@@ -13,14 +13,14 @@ internal static class Hooks
 
     public static Feature ThermalEnergy = null!;
 
-    public static Feature ThermalEnergyUiProbe = null!;
+    public static Feature ThermalAviationUI = null!;
 
     public static void Declare()
     {
         BlockCompositions = Feature.Define("RawBaker", _ => { });
         ThermalProfiles = Feature.Define("ThermalProfileBaker", _ => { });
         ThermalEnergy = Feature.Define("BlockThermalEnergyWatch", _ => { });
-        ThermalEnergyUiProbe = Feature.Define("ThermalEnergy Control Panel and target HUD discovery probe", f =>
+        ThermalAviationUI = Feature.Define("ThermalAviationUI", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
                 "OnAttachedToVisualTree", typeof(ThermalEnergyControlPanelProbe), nameof(ThermalEnergyControlPanelProbe.AttachedPostfix),
@@ -28,6 +28,25 @@ internal static class Hooks
             f.Postfix(typeof(Avalonia.Visual),
                 "OnDetachedFromVisualTree", typeof(ThermalEnergyControlPanelProbe), nameof(ThermalEnergyControlPanelProbe.DetachedPostfix),
                 allOverloads: true);
+            f.Postfix(typeof(Avalonia.Visual),
+                "OnAttachedToVisualTree", typeof(ThermalEnergyHudInjection), nameof(ThermalEnergyHudInjection.AttachedPostfix),
+                allOverloads: true);
+            f.Postfix(typeof(Avalonia.Visual),
+                "OnDetachedFromVisualTree", typeof(ThermalEnergyHudInjection), nameof(ThermalEnergyHudInjection.DetachedPostfix),
+                allOverloads: true);
+            Type? integrityViewModel = Type.GetType(
+                "Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreenViewModel, Game2.Client",
+                throwOnError: false);
+            if (integrityViewModel is not null)
+            {
+                f.Postfix(integrityViewModel,
+                    "Update", typeof(ThermalEnergyHudInjection), nameof(ThermalEnergyHudInjection.ViewModelUpdatePostfix),
+                    allOverloads: true);
+            }
+            else
+            {
+                ThermalAviationUiLog.Write("Thermal HUD target binding hook unavailable: BlockIntegrityScreenViewModel type not found.");
+            }
         });
     }
 

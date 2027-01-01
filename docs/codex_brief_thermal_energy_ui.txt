@@ -273,3 +273,28 @@ binding follow after the mounts are reliable. Snapshot files now live at
 `%APPDATA%\SpaceEngineers2\EnthalpicDrift_SimulationLog\Watcher\ThermalWatcher\`;
 the tracker migrates per-world snapshots from the former `ThermalEnergy`
 folder when encountered.
+
+Latest visual direction and module split (2027-01-02)
+-----------------------------------------------------
+The user approved the same-footprint overlay approach after seeing the thin
+test strip layered over the integrity ProgressBar. The edited reference image
+is `docs/UI test results/Floating block info hub on tool pointing - Expected, edited by hand for example.png`. The intended visual uses the integrity bar's
+width, a thermal fill overlaid along its lower edge, a current-temperature cue
+from 0 K at left to T_l at right, profile-derived checkpoint markers, and a
+thermal status note appended beside the game's functional status.
+
+The HUD visual and injection are separate from Control Panel research:
+`Game/Thervis/ThermalEnergyHudVisual.cs` owns the visual/update contract and
+`ThermalEnergyHudInjection.cs` owns BlockIntegrityScreen lifecycle attachment.
+Reflection confirmed `BlockIntegrityScreenViewModel.Model.Blocks` holds the
+target block pairs. The injection reads the first pair, derives the exact same
+grid ID / AABB minimum / definition GUID key as `BlockThermalEnergyWatch`, then
+reads its `BlockThermalState` and `BlockThermalProfile`. It refreshes from the
+view model's `Update()` callback. The `ThermalAviationUI` feature now includes
+this fifth hook in addition to the four visual attach/detach hooks. Status text
+shows the formatted MJ and K values; the fill, checkpoint markers, and current
+temperature cue use `ThermalEnergyDisplayData`. Thermal flag rules are still
+unimplemented, so the injection passes `ThermalFlag.None`. The old HUD probe
+overlay was removed. Control Panel probe cards A and C keep their visual
+appearance; B and D were removed. Verify target/tool parity, values, marker
+positions, status note, and cleanup in game.

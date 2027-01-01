@@ -71,6 +71,7 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
             Log.Write($"Pump error: {ex.Message}");
         }
         Log.Flush();
+        Game.Thervis.ThermalAviationUiLog.Flush();
     }
 
     public void Dispose()

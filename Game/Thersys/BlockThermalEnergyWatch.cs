@@ -90,6 +90,19 @@ internal static class BlockThermalEnergyWatch
             $"{gridId}/{cell.X},{cell.Y},{cell.Z}/{block.Definition.Guid:D}");
     }
 
+    internal static bool TryGetBlockKey(CubeBlockComponent block, out string key)
+    {
+        var gridEntity = block.Grid?.Entity;
+        if (gridEntity == null || !gridEntity.Data.Has<GridIdData>())
+        {
+            key = string.Empty;
+            return false;
+        }
+
+        key = BlockKey(gridEntity.Data.Get<GridIdData>().Id, block);
+        return true;
+    }
+
     private static void StartWorld(Guid worldId)
     {
         Reset();
