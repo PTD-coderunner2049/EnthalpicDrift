@@ -95,8 +95,11 @@ Concrete UI surface found in Game2.Client.dll:
   to block health, build-progress, functional, and destruction changes. This
   is a strong candidate for target/block data and lifecycle observation, but
   the class is game-owned and no public extension event or child-slot was
-  established. The exact XAML tree and whether grinder mode uses this same
-  screen still need in-game confirmation.
+  established. In the 2027-01-02 probe run, it attached while aiming and the
+  screen's `Content` was an Avalonia `Border`; the probe only accepts a `Panel`
+  content root, so it logged a skip and rendered no HUD card. The current
+  screenshot likewise shows no probe card. Welder versus grinder parity and
+  target changes still need separate in-game checks.
 - Control Panel: `Keen.Game2.Client.UI.TerminalScreen.ControlPanel.ControlPanelViewModel`
   exposes `BlockTerminalSelection`, `DetailModels`, and `DetailsInfo`; selection
   handling flows through `UpdateSelection`, `HandleControlPanelSelectionChanged`,
@@ -182,25 +185,34 @@ Job 2 - Runtime UI research spike
   Harmony lifecycle hooks before committing to a production implementation.
 
 Job 3 - Clean Control Panel inner-view injection
-  Keep the temporary probe in `Game/Thervis` while verifying that exactly one
+  Keep the temporary probe in `Game/Thervis` while verifying that the intended
   placeholder attaches inside the selected block's `BlockDetails.Views` view
-  and detaches on selection change/panel close. Record which concrete view
-  type appears for representative blocks. Then isolate the hook and attachment
-  code as the clean Thervis injection path. Do not add thermal values or style
-  the control yet.
+  and detaches on selection change/panel close. The A/B/C/D labeled test
+  identified FunctionalBlockDetailScreen (A), PowerableBlockDetailScreen (B),
+  ResourceNodeBlockDetailScreen (C), and ResourceContainerBlockDetailScreen
+  (D). Record the user's current placement decisions: A is the preferred home
+  for a thermal-energy bar near the functional-status line, since that view is
+  often otherwise sparse; C is the preferred home for future information about
+  energy wasted into heat. These roles are design notes, not finalized mounts.
+  The current probe adds its cards to each view's root, so it has not found a
+  precise insertion point below the block image and status line.
 
 Job 4 - Welder target injection research
   Find the concrete current-target detail view used while holding the welder.
   Use the existing `BlockIntegrityScreen` and
   `BlockIntegrityScreenViewModel.Update` findings, but verify the actual target
-  block source and the lifecycle on a running game. Attach a placeholder in
-  the relevant inner view, not a global Avalonia base lifecycle. Confirm one
-  card follows target changes and detaches when the targeting UI closes.
+  block source and the lifecycle on a running game. The root content is a
+  `Border` whose child is a 3-row, 5-column `Grid`. The block status `StackPanel`
+  is inside that grid and contains a `ProgressBar`; the latest probe inserts
+  its card immediately after that bar. Confirm the new placement in game and
+  that the card follows target changes and detaches when targeting UI closes.
 
 Job 5 - Grinder target injection research
-  Check whether grinder uses the same screen/model as the welder or another
-  view. Establish a separate guarded hook if needed. Verify one placeholder
-  follows the ground block and cleans up when target/tool changes.
+  The user observed the same probe screen instance ID on the welder and grinder
+  views, indicating both currently display the same `BlockIntegrityScreen`
+  instance. Verify this across tool switches and target changes; establish a
+  separate guarded hook only if a distinct view/model appears. Verify cleanup
+  when target/tool changes.
 
 Job 6 - Three-location clean integration
   Refactor common attach/detach mechanics under `Game/Thervis`. Ensure exactly
@@ -239,11 +251,25 @@ identified private integration points in Game2.Client 4.1.1.97. Today’s
 screenshots and log established that the correct Control Panel destination is
 inside the selected block's inner detail view, one level deeper than
 `ControlPanelRightScreen`. The placeholder probe now lives under
-`Game/Thervis` and is filtered to `BlockDetails.Views`. It is a research aid,
-not a finished UI. The next steps are to verify this inner hook, find separate
-welder and grinder injection points, then cleanly inject placeholders into all
-three locations. Styling and ThermalEnergy data binding follow only after all
-three mounts are reliable. Snapshot files now live at
+`Game/Thervis` and now labels Control Panel detail probes A/B/C/D and the
+floating target probe HUD. The 2027-01-02 run showed the labels in the Control
+Panel and confirmed the A and C view classes; the user's intended roles are A
+for a heat bar near functional status and C for future wasted-heat information.
+The HUD probe logged `Content= Avalonia.Controls.Border` and skipped attachment
+because it only handles Panel roots, which explains the missing HUD card. The
+latest HUD tree inspection (Game2.Client 4.1.1.97, log
+`docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log`)
+found a Border child Grid with 3 rows and 5 columns. The block status StackPanel
+contains the integrity ProgressBar. The probe was updated to insert the card
+immediately after this ProgressBar rather than overlaying the whole HUD. The
+user confirmed the earlier overlay card appeared on both welder and grinder
+views with the same screen ID, consistent with one shared
+`BlockIntegrityScreen` instance. The card insertion below the bar and shared
+screen behavior across target/tool changes still need in-game verification.
+The log also recorded a detach error from the earlier wrapper-based approach;
+the current insertion approach leaves the Border child intact and removes the
+card from its parent StackPanel on detach. Styling and ThermalEnergy data
+binding follow after the mounts are reliable. Snapshot files now live at
 `%APPDATA%\SpaceEngineers2\EnthalpicDrift_SimulationLog\Watcher\ThermalWatcher\`;
 the tracker migrates per-world snapshots from the former `ThermalEnergy`
 folder when encountered.

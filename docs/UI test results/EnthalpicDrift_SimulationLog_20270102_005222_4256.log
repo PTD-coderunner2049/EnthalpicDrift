@@ -1,0 +1,33 @@
+00:52:22.288 [EnthalpicDrift_SimulationLog] ⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com
+         --- ProtoDevon Consortium ---
+  Plugin loaded; waiting for the game engine.
+00:52:24.569 [EnthalpicDrift_SimulationLog] Reference check: checked 42 game types and 44 game members, 0 changed (0 not checkable standalone)
+00:52:24.974 [EnthalpicDrift_SimulationLog] game 4.1.1.97
+00:52:24.974 [EnthalpicDrift_SimulationLog] Feature "RawBaker": ON (0 hooks)
+00:52:24.974 [EnthalpicDrift_SimulationLog] Feature "ThermalProfileBaker": ON (0 hooks)
+00:52:24.974 [EnthalpicDrift_SimulationLog] Feature "BlockThermalEnergyWatch": ON (0 hooks)
+00:52:24.974 [EnthalpicDrift_SimulationLog] Feature "ThermalEnergy Control Panel and target HUD discovery probe": ON (2 hooks)
+00:52:25.020 [EnthalpicDrift_SimulationLog] config.jsonc loaded.
+00:52:25.025 [EnthalpicDrift_SimulationLog] PROTOTYPE ACTIVE: game-thread tick is running.
+01:01:34.695 [EnthalpicDrift_SimulationLog] Client session attached.
+01:01:34.695 [EnthalpicDrift_SimulationLog] Server session attached.
+01:01:34.763 [EnthalpicDrift_SimulationLog] RawBake store: 364 of 364 baked blocks usable.
+01:01:34.763 [EnthalpicDrift_SimulationLog] Loaded 364 block compositions from cache.
+01:01:34.765 [EnthalpicDrift_SimulationLog] Block compositions: 364 of 364 loaded from cache from 66 recipes in 67 ms.
+01:01:34.770 [EnthalpicDrift_SimulationLog] Block compositions written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Bakers\RawBaker
+01:01:34.807 [EnthalpicDrift_SimulationLog] Block thermal profiles: 364 baked in 36 ms (X = 0.35, O = 0.8).
+01:01:34.811 [EnthalpicDrift_SimulationLog] Block thermal profiles written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Bakers\ThermalProfileBaker
+01:01:34.872 [EnthalpicDrift_SimulationLog] Restored 19394 thermal-energy values for world 6a938337-638a-4a04-98cf-28ec99362141.
+01:01:47.659 [EnthalpicDrift_SimulationLog] Thermal UI probe: attached [HUD #55477] inside Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreen; instance=55477; dataContext=Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreenViewModel; root=Avalonia.Controls.Border; originalChild=Avalonia.Controls.Grid; tree=Grid grid=3r×5c(Rectangle[r0,c0,rs3,cs1],Canvas[r0,c1,rs1,cs4],Border[r1,c1,rs2,cs2],Border[r1,c4,rs2,cs1],StackPanel[r1,c1,rs1,cs2],StackPanel[r2,c1,rs1,cs1],Grid[r1,c4,rs1,cs1],StackPanel[r2,c4,rs1,cs1]) |   Rectangle |   Canvas(ContentControl[r0,c0,rs1,cs1]) |     ContentControl |   Border |   Border |   StackPanel(TextBlock[r0,c0,rs1,cs1],TextBlock[r0,c0,rs1,cs1],StackPanel[r0,c0,rs1,cs1],ProgressBar[r0,c0,rs1,cs1],TextBlock[r0,c0,rs1,cs1]) |     TextBlock |     TextBlock |     StackPanel(TextBlock[r0,c0,rs1,cs1],StackPanel[r0,c0,rs1,cs1],StackPanel[r0,c0,rs1,cs1]) |       TextBlock |       StackPanel(TextBlock[r0,c0,rs1,cs1]) |         TextBlock |       StackPanel(StackPanel[r0,c0,rs1,cs1],StackPanel[r0,c0,rs1,cs1]) |         StackPanel(TextBlock[r0,c0,rs1,cs1],TextBlock[r0,c0,rs1,cs1]) |         StackPanel(TextBlock[r0,c0,rs1,cs1],TextBlock[r0,c0,rs1,cs1]) |     ProgressBar |     TextBlock |   StackPanel(ContentControl[r0,c0,rs1,cs1],TextBlock[r0,c0,rs1,cs1],ContentControl[r0,c0,rs1,cs1]) |     ContentControl |     TextBlock |     ContentControl |   Grid grid=0r×0c(StackPanel[r0,c0,rs1,cs1]) |     StackPanel(Image[r0,c0,rs1,cs1],Image[r0,c0,rs1,cs1]) |       Image |       Image |   StackPanel(ItemsControl[r0,c0,rs1,cs1],Border[r0,c0,rs1,cs1],ItemsControl[r0,c0,rs1,cs1]) |     ItemsControl |     Border |     ItemsControl.
+01:02:54.473 [EnthalpicDrift_SimulationLog] Thermal UI probe detach failed: Avalonia.AvaloniaInternalException: Visual is atached to visual tree but root could not be found.
+   at Avalonia.Visual.SetVisualParent(Visual value)
+   at Avalonia.Visual.SetVisualParent(IList children, Visual parent)
+   at Avalonia.Controls.Decorator.ChildChanged(AvaloniaPropertyChangedEventArgs e)
+   at Avalonia.Reactive.LightweightObservableBase`1.PublishNext(T value)
+   at Avalonia.AvaloniaObject.RaisePropertyChanged[T](AvaloniaProperty`1 property, Optional`1 oldValue, BindingValue`1 newValue, BindingPriority priority, Boolean isEffectiveValue)
+   at Avalonia.PropertyStore.EffectiveValue`1.SetAndRaiseCore(ValueStore owner, StyledProperty`1 property, T value, BindingPriority priority, Boolean isOverriddenCurrentValue, Boolean isCoercedDefaultValue)
+   at Avalonia.PropertyStore.ValueStore.SetValue[T](StyledProperty`1 property, T value, BindingPriority priority)
+   at Avalonia.Controls.Decorator.set_Child(Control value)
+   at EnthalpicDrift.Game.Thervis.ThermalEnergyControlPanelProbe.DetachedPostfix(Visual __instance) in /_/EnthalpicDrift/Game/Thervis/ThermalEnergyControlPanelProbe.cs:line 101
+01:02:55.824 [EnthalpicDrift_SimulationLog] Client session gone.
+01:02:55.824 [EnthalpicDrift_SimulationLog] No server session (menu, or joined someone else's game).

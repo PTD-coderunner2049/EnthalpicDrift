@@ -20,7 +20,7 @@ internal static class Hooks
         BlockCompositions = Feature.Define("RawBaker", _ => { });
         ThermalProfiles = Feature.Define("ThermalProfileBaker", _ => { });
         ThermalEnergy = Feature.Define("BlockThermalEnergyWatch", _ => { });
-        ThermalEnergyUiProbe = Feature.Define("ThermalEnergy Control Panel detail probe", f =>
+        ThermalEnergyUiProbe = Feature.Define("ThermalEnergy Control Panel and target HUD discovery probe", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
                 "OnAttachedToVisualTree", typeof(ThermalEnergyControlPanelProbe), nameof(ThermalEnergyControlPanelProbe.AttachedPostfix),
