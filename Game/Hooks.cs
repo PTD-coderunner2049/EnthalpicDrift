@@ -23,10 +23,10 @@ internal static class Hooks
         ThermalAviationUI = Feature.Define("ThermalAviationUI", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
-                "OnAttachedToVisualTree", typeof(ThermalEnergyControlPanelProbe), nameof(ThermalEnergyControlPanelProbe.AttachedPostfix),
+                "OnAttachedToVisualTree", typeof(ThermalEnergyControlPanelInjection), nameof(ThermalEnergyControlPanelInjection.AttachedPostfix),
                 allOverloads: true);
             f.Postfix(typeof(Avalonia.Visual),
-                "OnDetachedFromVisualTree", typeof(ThermalEnergyControlPanelProbe), nameof(ThermalEnergyControlPanelProbe.DetachedPostfix),
+                "OnDetachedFromVisualTree", typeof(ThermalEnergyControlPanelInjection), nameof(ThermalEnergyControlPanelInjection.DetachedPostfix),
                 allOverloads: true);
             f.Postfix(typeof(Avalonia.Visual),
                 "OnAttachedToVisualTree", typeof(ThermalEnergyHudInjection), nameof(ThermalEnergyHudInjection.AttachedPostfix),
@@ -55,5 +55,6 @@ internal static class Hooks
         BlockCompositions?.Run(BlockRawBake.Tick);
         ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
         ThermalEnergy?.Run(BlockThermalEnergyWatch.Tick); // after profiles: initializes supported blocks
+        ThermalEnergyControlPanelInjection.Tick();
     }
 }

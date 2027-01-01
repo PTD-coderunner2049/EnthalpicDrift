@@ -11,7 +11,7 @@ Check in game:
 1. Confirm the card sits directly below the integrity bar.
 2. Switch welder/grinder and change target; confirm the card follows correctly.
 3. Close targeting; confirm the card detaches without an error.
-4. Keep Control Panel cards A/B/C/D distinct; refine A/C placement later.
+4. Check the Control Panel Δh readout and retained resource-node C card.
 
 Latest tree log: docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log
-Probe: Game/Thervis/ThermalEnergyControlPanelProbe.cs
+Control Panel: Game/Thervis/ThermalEnergyControlPanelInjection.cs

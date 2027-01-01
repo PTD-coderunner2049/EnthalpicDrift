@@ -3,12 +3,9 @@
 Visual layer. Reads Thersys state; Thersys never references Thervis.
 Code that uses game types goes in `Game\Thervis\`.
 
-`Game\Thervis\ThermalEnergyControlPanelProbe.cs` is a temporary research
-prototype. It hooks Avalonia visual attachment/detachment and adds labeled
-placeholder cards to Control Panel detail views (A: functional, B: powerable,
-C: resource node, D: resource container). The current placement decision is A
-for a future heat bar near functional status and C for future wasted-heat
-information.
+`Game\Thervis\ThermalEnergyControlPanelInjection.cs` adds a plain Δh energy
+readout to functional block details, using the same thermal state and display
+data as the HUD. The resource node detail view retains its C research card.
 
 The floating `BlockIntegrityScreen` has a `Border` root. Its child is a 3-row,
 5-column `Grid`; the block status `StackPanel` contains the integrity
