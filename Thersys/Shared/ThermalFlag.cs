@@ -5,7 +5,7 @@ internal enum ThermalFlag
 {
     None,
     Deepfreeze,
-    Freezed,
+    Frozen,
     Overheated,
     Meltdown,
 }

@@ -9,8 +9,8 @@ public sealed record Modifiers
     public double X { get; init; } = 0.35;    // meltdown share of block mass
     public double O { get; init; } = 0.8;     // overheated threshold, share of C_m
     public double Oup { get; init; } = 1.9;   // overheated performance boost
-    public double Zup { get; init; } = 3;     // freezed performance boost
-    public double Zdup { get; init; } = 1.5;  // freezed external damage
+    public double Zup { get; init; } = 3;     // frozen performance boost
+    public double Zdup { get; init; } = 1.5;  // frozen external damage
     public double Ddup { get; init; } = 5;    // deepfreeze external damage
     public double Od { get; init; } = 0.01;   // overheated integrity damage
     public double Omd { get; init; } = 0.03;  // meltdown integrity damage
@@ -66,8 +66,8 @@ public sealed record ModConfig
         "X": 0.35, //Meltdown share: the fraction of block mass that must be melted to trigger meltdown flag (% to total)
         "O": 0.8, //The Overheated threshold modifier compare to meltdown (% to meltdown)
         "Oup": 1.9, //Overheated performance boost
-        "Zup": 3, //Freezed performance boost
-        "Zdup": 1.5, //Freezed external damage modifier
+        "Zup": 3, //Frozen performance boost
+        "Zdup": 1.5, //Frozen external damage modifier
         "Ddup": 5, //Deepfreeze external damage modifier
         "Od": 0.01, //Overheated integrity damage (1% of total)
         "Omd": 0.03 //Meltdown integrity damage (3% of total)
