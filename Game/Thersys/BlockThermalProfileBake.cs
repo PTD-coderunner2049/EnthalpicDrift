@@ -31,9 +31,7 @@ internal static class BlockThermalProfileBake
             return;
         try
         {
-            string folder = Path.Combine(Path.GetDirectoryName(Log.Path)
-                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SpaceEngineers2", Log.Short),
-                "Baker");
+            string folder = BakerOutputPaths.GetFolder("ThermalProfileBaker");
             ThermalProfileBaker.WriteCsv(folder, profiles);
             Log.Write($"Block thermal profiles written to {folder}");
         }

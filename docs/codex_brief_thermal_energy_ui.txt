@@ -1,0 +1,300 @@
+﻿THERMAL ENERGY UI VISUALIZATION
+================================
+
+Goal
+----
+Show a block's ThermalEnergy in two places before thermal simulation behavior
+is introduced:
+
+1. While holding a welder or grinder and aiming at a block, add a thermatic
+   indicator aligned with the existing block-integrity bar. The indicator's
+   scale is 0 MJ through that block's C_m energy threshold.
+2. In the Control Panel's selected-block information pane, show a labeled
+   ThermalEnergy progress element with the stored energy, C_m energy limit,
+   and current temperature.
+
+This feature only presents the state already tracked by ThermalEnergy. It does
+not change energy, integrity, or temperature and does not add thermal events.
+
+Terminology and display
+----------------------
+- ThermalEnergy remains the canonical state name and is measured in MJ.
+- Use C_m (MJ) for the energy bar endpoint. T_l is the corresponding block
+  temperature threshold in K. Normalize as ThermalEnergy / C_m, clamped to
+  [0, 1] for rendering only.
+- Display the numeric energy as "current MJ / C_m MJ" and temperature in K.
+  Derive temperature from the block's current energy and baked thermal profile;
+  do not treat MJ as temperature or infer temperature by linear scaling unless
+  the material model explicitly defines that relationship.
+- Display a clear unavailable state for blocks without a supported profile or
+  initialized state. Do not show a misleading zero.
+
+Welder/grinder block target
+---------------------------
+The least invasive visual proposal is a thin, slightly larger underlay track
+behind or immediately below the game's integrity bar, with a colored fill for
+ThermalEnergy and a visible edge. The integrity bar stays on top and readable.
+This communicates two independent quantities without recoloring integrity or
+making a border compete with the integrity fill. Match the game's bar geometry,
+scale, and anchoring after inspecting the current build. If the target widget
+cannot be extended safely, use a separate adjacent bar with a small thermal
+label/legend rather than hooking fragile draw internals.
+
+The display should follow the currently targeted block, update when the target
+changes, and disappear with the existing target UI. It should not allocate UI
+objects every frame. Confirm behavior for incomplete blocks, unsupported
+blocks, grids, and target changes between blocks.
+
+Control Panel
+-------------
+Add a read-only ThermalEnergy section to the selected block's right-hand info
+pane. Prefer the same native progress-bar control used by container/battery
+information, if the installed build exposes a supported way to extend the
+pane. Show:
+
+  ThermalEnergy
+  <current> MJ / <C_m> MJ
+  <temperature> K
+  [progress bar: current / C_m]
+
+Use stable formatting and enough precision to make small values useful without
+cluttering the pane. Keep the progress range tied to C_m, not integrity or
+maximum possible simulation energy. The selected block must resolve to the
+same persistent block state used by the tracker.
+
+Research findings and open verification
+---------------------------------------
+Public SE2 modding material currently describes data modding and the VRAGE3
+editor; it does not establish a supported plugin API for injecting elements
+into the in-world target HUD or Control Panel block-info pane. The project's
+existing installed-build plugin integration may expose internal UI classes,
+but that is a build-specific prototype path and needs direct inspection.
+Do not assume that SE1 mod APIs, community HUD mods, or VRAGE3 content editing
+apply to these SE2 runtime panes.
+
+Research starting points:
+- KEEN's SE2 modding announcement describes the VRAGE3 Mod HUB/editor and
+  current content-mod workflow:
+  https://support.keenswh.com/spaceengineers2/pc/announcement/space-engineers-2-alpha-vs-1-5-modding
+- KEEN's public statement distinguishes the developing official ModAPI from
+  prototype plugins:
+  https://steamcommunity.com/app/1133870/announcements/
+
+Inspection was performed against the locally installed Game2.Client.dll,
+Game2.Game.dll, VRage.UI.dll, and VRage.UI.Shared.dll. Both Game2 assemblies
+report version 4.1.1.97. The plugin currently installs Harmony feature patches
+and queues its periodic work through VRageCore.Instance.UpdateQueue, so a UI
+patch should run on the game thread and must account for screens being created
+and disposed independently of the plugin lifetime.
+
+Concrete UI surface found in Game2.Client.dll:
+
+- Welder/in-world integrity UI: `Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreen`
+  and `BlockIntegrityScreenViewModel`. The view model exposes `Update()`,
+  `Mode`, `FirstBlockBuildIntegrity`, and first-block metadata; it subscribes
+  to block health, build-progress, functional, and destruction changes. This
+  is a strong candidate for target/block data and lifecycle observation, but
+  the class is game-owned and no public extension event or child-slot was
+  established. In the 2027-01-02 probe run, it attached while aiming and the
+  screen's `Content` was an Avalonia `Border`; the probe only accepts a `Panel`
+  content root, so it logged a skip and rendered no HUD card. The current
+  screenshot likewise shows no probe card. Welder versus grinder parity and
+  target changes still need separate in-game checks.
+- Control Panel: `Keen.Game2.Client.UI.TerminalScreen.ControlPanel.ControlPanelViewModel`
+  exposes `BlockTerminalSelection`, `DetailModels`, and `DetailsInfo`; selection
+  handling flows through `UpdateSelection`, `HandleControlPanelSelectionChanged`,
+  and `UpdateBlockDetailsInfo`. `ControlPanelRightScreen` is the corresponding
+  right-side view. These are private implementation surfaces rather than a
+  discovered plugin extension API. A Harmony patch or plugin-owned child
+  overlay would likely be needed to add content.
+
+The assembly scan was read-only. No live screen was instantiated and no
+harmless bar/label was rendered, so visual alignment, concrete block target
+identity, thread affinity of all screen callbacks, close/reopen behavior, and
+grinder parity remain unverified. The practical next step is a tiny in-game
+prototype patch at the view-model lifecycle, with a plugin-owned Avalonia
+element attached to the screen root. Avoid editing compiled XAML or replacing
+whole game screens. If attaching to the root is not robust, use an overlay
+owned by the plugin and anchored from the screen's current bounds.
+
+UI hook discovery and temporary Control Panel probe
+--------------------------------------------------
+The first prototype used `OnLoaded` resolved from `ControlPanelRightScreen`.
+That method was inherited from a base Avalonia control, so Harmony patched the
+shared base method. The user's screenshots showed cards on the home screen and
+many Control Panel elements. The corresponding plugin log contained 234 attach
+and 234 detach lines, plus 8,899 expected root-shape skips. This was an
+overbroad hook, not evidence that the right pane itself creates that many
+screens.
+
+The next attempt patched `InitializeComponent(Boolean)`. In the supplied plugin
+log the feature was `ON (1 hooks)` but no prototype attach/skip line was
+written, so that lifecycle hook did not run during the check. A visual-tree
+probe then attached to `ControlPanelRightScreen`. Screenshots showed it was
+one visual level outside the actual selected-block information content. The
+before screenshot also showed the deeper card position among cards injected by
+the overly broad inherited `OnLoaded` hook; the after screenshot made the
+outer-versus-inner distinction clear.
+
+Discovery on 2027-01-01: the useful destination is a selected block's inner
+detail view under `Keen.Game2.Client.UI.TerminalScreen.ControlPanel.BlockDetails.Views`,
+not `ControlPanelRightScreen` itself. The probe was moved to
+`Game/Thervis/ThermalEnergyControlPanelProbe.cs` and now filters visual-tree
+callbacks to that detail-view namespace. It tries to add one plugin-owned
+placeholder card to the inner view root and removes it when the view detaches.
+This establishes the intended third UI location and its lifecycle only; the
+card has no thermal data or final styling. The uploaded before/after screenshots
+and game log are retained in `docs/UI test results/` as research evidence.
+
+To observe the inner-detail probe, deploy the current Debug build with
+`run-game.ps1 -NoLaunch` (or `deploy.cmd`), start SE2 with the deployed plugin
+enabled, load a world, and open the Control Panel on a grid. Select a block
+with a detail view (for example a battery or gyroscope). Look for a dark
+cyan-bordered card inside the selected block's detailed information content,
+not at the outer right edge. No card should appear on the home screen or
+unrelated UI. Select another block and check that the card follows the detail
+view without duplication; close/reopen and confirm cleanup. The prototype does
+not display real thermal values.
+
+If it fails, send back (1) whether the plugin reports `PROTOTYPE ACTIVE`, (2)
+any `ThermalEnergy Control Panel detail probe` feature compatibility/disabled
+message, (3) the `Thermal UI probe:` lines around one panel open and close,
+and (4) a screenshot showing the open Control Panel. Useful failure cases are:
+no card and no attach log (hook not reached), feature disabled because the
+visual-tree lifecycle method was not found, `detail view ... root content is
+...` (inner view root shape differs), attach exception, card still appears at
+the outer right edge instead of inside selected detail content, card covers
+controls, card appears outside Control Panel, duplicate card after selection/
+reopen, or card stays after close. Include the exact SE2 build shown by the
+game if it is not 4.1.1.97.
+
+Implementation plan
+-------------------
+Job 1 - Display data contract
+  Define a plain-data view model for one block: initialized/available status,
+  ThermalEnergy MJ, C_m MJ, T_l K, derived current temperature K, and
+  normalized progress.
+  Identify the authoritative formula for temperature from the existing thermal
+  design/profile. Define formatting, clamping, invalid-value, and unsupported
+  profile behavior. Add no new simulation state.
+
+Job 2 - Runtime UI research spike
+  Assembly and plugin-lifecycle inspection is complete; no supported extension
+  API was found. In-game prototype rendering and UI lifecycle validation remain
+  open. Test a plugin-owned element attached to each screen root through narrow
+  Harmony lifecycle hooks before committing to a production implementation.
+
+Job 3 - Clean Control Panel inner-view injection
+  Keep the temporary probe in `Game/Thervis` while verifying that the intended
+  placeholder attaches inside the selected block's `BlockDetails.Views` view
+  and detaches on selection change/panel close. The A/B/C/D labeled test
+  identified FunctionalBlockDetailScreen (A), PowerableBlockDetailScreen (B),
+  ResourceNodeBlockDetailScreen (C), and ResourceContainerBlockDetailScreen
+  (D). Record the user's current placement decisions: A is the preferred home
+  for a thermal-energy bar near the functional-status line, since that view is
+  often otherwise sparse; C is the preferred home for future information about
+  energy wasted into heat. These roles are design notes, not finalized mounts.
+  The current probe adds its cards to each view's root, so it has not found a
+  precise insertion point below the block image and status line.
+
+Job 4 - Welder target injection research
+  Find the concrete current-target detail view used while holding the welder.
+  Use the existing `BlockIntegrityScreen` and
+  `BlockIntegrityScreenViewModel.Update` findings, but verify the actual target
+  block source and the lifecycle on a running game. The root content is a
+  `Border` whose child is a 3-row, 5-column `Grid`. The block status `StackPanel`
+  is inside that grid and contains a `ProgressBar`; the latest probe inserts
+  its card immediately after that bar. Confirm the new placement in game and
+  that the card follows target changes and detaches when targeting UI closes.
+
+Job 5 - Grinder target injection research
+  The user observed the same probe screen instance ID on the welder and grinder
+  views, indicating both currently display the same `BlockIntegrityScreen`
+  instance. Verify this across tool switches and target changes; establish a
+  separate guarded hook only if a distinct view/model appears. Verify cleanup
+  when target/tool changes.
+
+Job 6 - Three-location clean integration
+  Refactor common attach/detach mechanics under `Game/Thervis`. Ensure exactly
+  one placeholder can appear in each of the three intended locations: selected
+  block detail, welder target, grinder target. Test view recreation, selection
+  and target changes, close/open, and absence from all unrelated screens.
+  Keep energy values and final visuals out of this step.
+
+Job 7 - Styling and data binding
+  After all three injection points are clean, apply the shared visual style.
+  Bind to the selected/targeted placed block's persistent key and
+  `ThermalEnergyDisplayData`. Show ThermalEnergy MJ / C_m MJ, temperature K,
+  and a progress bar normalized to C_m in the Control Panel; add the distinct
+  thermatic indicator alongside the integrity bar for welder and grinder.
+
+Acceptance criteria
+-------------------
+- A clean placeholder can be injected into all three intended locations with
+  no duplicates or unrelated-screen injection.
+- After Job 7, the Control Panel shows ThermalEnergy current MJ / C_m MJ,
+  temperature K, and a bar normalized to C_m; welder and grinder show the
+  thermatic indicator with the same energy range.
+- Final views refer to the same tracked block state and update as selection/
+  target changes.
+- Unsupported or uninitialized blocks are labeled unavailable, never falsely
+  shown as 0 MJ.
+- No thermal simulation, energy mutation, or event behavior is introduced.
+- UI hooks are documented with tested game build and lifecycle limitations.
+
+Current status
+--------------
+Jobs 1 and 2 assembly research are complete. The display contract is implemented
+in Thersys and uses C_m (MJ) for the energy scale, T_l (K) for the threshold,
+and the existing material E(T) lookup for current temperature. UI inspection
+identified private integration points in Game2.Client 4.1.1.97. Today’s
+screenshots and log established that the correct Control Panel destination is
+inside the selected block's inner detail view, one level deeper than
+`ControlPanelRightScreen`. The placeholder probe now lives under
+`Game/Thervis` and now labels Control Panel detail probes A/B/C/D and the
+floating target probe HUD. The 2027-01-02 run showed the labels in the Control
+Panel and confirmed the A and C view classes; the user's intended roles are A
+for a heat bar near functional status and C for future wasted-heat information.
+The HUD probe logged `Content= Avalonia.Controls.Border` and skipped attachment
+because it only handles Panel roots, which explains the missing HUD card. The
+latest HUD tree inspection (Game2.Client 4.1.1.97, log
+`docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log`)
+found a Border child Grid with 3 rows and 5 columns. The block status StackPanel
+contains the integrity ProgressBar. The probe was updated to insert the card
+immediately after this ProgressBar rather than overlaying the whole HUD. The
+user confirmed the earlier overlay card appeared on both welder and grinder
+views with the same screen ID, consistent with one shared
+`BlockIntegrityScreen` instance. The card insertion below the bar and shared
+screen behavior across target/tool changes still need in-game verification.
+The log also recorded a detach error from the earlier wrapper-based approach;
+the current insertion approach leaves the Border child intact and removes the
+card from its parent StackPanel on detach. Styling and ThermalEnergy data
+binding follow after the mounts are reliable. Snapshot files now live at
+`%APPDATA%\SpaceEngineers2\EnthalpicDrift_SimulationLog\Watcher\ThermalWatcher\`;
+the tracker migrates per-world snapshots from the former `ThermalEnergy`
+folder when encountered.
+
+Latest visual direction and module split (2027-01-02)
+-----------------------------------------------------
+The user approved the same-footprint overlay approach after seeing the thin
+test strip layered over the integrity ProgressBar. The edited reference image
+is `docs/UI test results/Floating block info hub on tool pointing - Expected, edited by hand for example.png`. The intended visual uses the integrity bar's
+width, a thermal fill overlaid along its lower edge, a current-temperature cue
+from 0 K at left to T_l at right, profile-derived checkpoint markers, and a
+thermal status note appended beside the game's functional status.
+
+The HUD visual and injection are separate from Control Panel research:
+`Game/Thervis/ThermalEnergyHudVisual.cs` owns the visual/update contract and
+`ThermalEnergyHudInjection.cs` owns BlockIntegrityScreen lifecycle attachment.
+Reflection confirmed `BlockIntegrityScreenViewModel.Model.Blocks` holds the
+target block pairs. The injection reads the first pair, derives the exact same
+grid ID / AABB minimum / definition GUID key as `BlockThermalEnergyWatch`, then
+reads its `BlockThermalState` and `BlockThermalProfile`. It refreshes from the
+view model's `Update()` callback. The `ThermalAviationUI` feature now includes
+this fifth hook in addition to the four visual attach/detach hooks. Status text
+shows the formatted MJ and K values; the fill, checkpoint markers, and current
+temperature cue use `ThermalEnergyDisplayData`. Thermal flag rules are still
+unimplemented, so the injection passes `ThermalFlag.None`. The old HUD probe
+overlay was removed. Control Panel probe cards A and C keep their visual
+appearance; B and D were removed. Verify target/tool parity, values, marker
+positions, status note, and cleanup in game.

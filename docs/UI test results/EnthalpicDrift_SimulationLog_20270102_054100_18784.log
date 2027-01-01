@@ -1,0 +1,24 @@
+05:41:00.697 [EnthalpicDrift_SimulationLog] ⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com
+         --- ProtoDevon Consortium ---
+  Plugin loaded; waiting for the game engine.
+05:41:03.074 [EnthalpicDrift_SimulationLog] Reference check: checked 43 game types and 46 game members, 0 changed (0 not checkable standalone)
+05:41:03.498 [EnthalpicDrift_SimulationLog] game 4.1.1.97
+05:41:03.499 [EnthalpicDrift_SimulationLog] Feature "RawBaker": ON (0 hooks)
+05:41:03.499 [EnthalpicDrift_SimulationLog] Feature "ThermalProfileBaker": ON (0 hooks)
+05:41:03.499 [EnthalpicDrift_SimulationLog] Feature "BlockThermalEnergyWatch": ON (0 hooks)
+05:41:03.499 [EnthalpicDrift_SimulationLog] Feature "ThermalAviationUI": ON (5 hooks)
+05:41:03.529 [EnthalpicDrift_SimulationLog] config.jsonc loaded.
+05:41:03.533 [EnthalpicDrift_SimulationLog] PROTOTYPE ACTIVE: game-thread tick is running.
+05:42:34.089 [EnthalpicDrift_SimulationLog] Client session attached.
+05:42:34.089 [EnthalpicDrift_SimulationLog] Server session attached.
+05:42:34.156 [EnthalpicDrift_SimulationLog] RawBake store: 364 of 364 baked blocks usable.
+05:42:34.156 [EnthalpicDrift_SimulationLog] Loaded 364 block compositions from cache.
+05:42:34.157 [EnthalpicDrift_SimulationLog] Block compositions: 364 of 364 loaded from cache from 66 recipes in 66 ms.
+05:42:34.163 [EnthalpicDrift_SimulationLog] Block compositions written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Bakers\RawBaker
+05:42:34.197 [EnthalpicDrift_SimulationLog] Block thermal profiles: 364 baked in 33 ms (X = 0.35, O = 0.8).
+05:42:34.202 [EnthalpicDrift_SimulationLog] Block thermal profiles written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\EnthalpicDrift_SimulationLog\Bakers\ThermalProfileBaker
+05:42:34.270 [EnthalpicDrift_SimulationLog] Restored 19395 thermal-energy values for world 6a938337-638a-4a04-98cf-28ec99362141.
+05:42:45.977 [EnthalpicDrift_SimulationLog] Thermal UI probe: inserted [HUD #32464500] below integrity ProgressBar; instance=32464500; dataContext=Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreenViewModel; statusChildren=TextBlock,TextBlock,StackPanel,ProgressBar,Border,TextBlock.
+05:45:57.064 [EnthalpicDrift_SimulationLog] Thermal UI discovery: detached BlockIntegrityScreen instance 32464500.
+05:45:58.689 [EnthalpicDrift_SimulationLog] Client session gone.
+05:45:58.689 [EnthalpicDrift_SimulationLog] No server session (menu, or joined someone else's game).

@@ -1,0 +1,17 @@
+EnthalpicDrift thermal UI — next session
+
+Current build: Game2.Client 4.1.1.97. Build succeeds.
+
+Discovery: BlockIntegrityScreen content is Border > Grid (3 rows × 5 columns).
+Its block status StackPanel contains the integrity ProgressBar. The probe now
+inserts the HUD card immediately after that ProgressBar. Welder and grinder
+showed the same HUD screen ID, suggesting one shared BlockIntegrityScreen.
+
+Check in game:
+1. Confirm the card sits directly below the integrity bar.
+2. Switch welder/grinder and change target; confirm the card follows correctly.
+3. Close targeting; confirm the card detaches without an error.
+4. Keep Control Panel cards A/B/C/D distinct; refine A/C placement later.
+
+Latest tree log: docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log
+Probe: Game/Thervis/ThermalEnergyControlPanelProbe.cs
