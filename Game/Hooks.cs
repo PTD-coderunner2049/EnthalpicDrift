@@ -23,16 +23,16 @@ internal static class Hooks
         ThermalAviator = Feature.Define("ThermalAviator", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
-                "OnAttachedToVisualTree", typeof(HeatDetailInjection), nameof(HeatDetailInjection.AttachedPostfix),
+                "OnAttachedToVisualTree", typeof(HeatDetailInjector), nameof(HeatDetailInjector.AttachedPostfix),
                 allOverloads: true);
             f.Postfix(typeof(Avalonia.Visual),
-                "OnDetachedFromVisualTree", typeof(HeatDetailInjection), nameof(HeatDetailInjection.DetachedPostfix),
+                "OnDetachedFromVisualTree", typeof(HeatDetailInjector), nameof(HeatDetailInjector.DetachedPostfix),
                 allOverloads: true);
             f.Postfix(typeof(Avalonia.Visual),
-                "OnAttachedToVisualTree", typeof(HeatGaugeInjection), nameof(HeatGaugeInjection.AttachedPostfix),
+                "OnAttachedToVisualTree", typeof(HeatGaugeInjector), nameof(HeatGaugeInjector.AttachedPostfix),
                 allOverloads: true);
             f.Postfix(typeof(Avalonia.Visual),
-                "OnDetachedFromVisualTree", typeof(HeatGaugeInjection), nameof(HeatGaugeInjection.DetachedPostfix),
+                "OnDetachedFromVisualTree", typeof(HeatGaugeInjector), nameof(HeatGaugeInjector.DetachedPostfix),
                 allOverloads: true);
             Type? integrityViewModel = Type.GetType(
                 "Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreenViewModel, Game2.Client",
@@ -40,7 +40,7 @@ internal static class Hooks
             if (integrityViewModel is not null)
             {
                 f.Postfix(integrityViewModel,
-                    "Update", typeof(HeatGaugeInjection), nameof(HeatGaugeInjection.ViewModelUpdatePostfix),
+                    "Update", typeof(HeatGaugeInjector), nameof(HeatGaugeInjector.ViewModelUpdatePostfix),
                     allOverloads: true);
             }
             else
@@ -53,7 +53,7 @@ internal static class Hooks
             if (controlPanelViewModel is not null)
             {
                 f.Postfix(controlPanelViewModel,
-                    "UpdateBlockDetailsInfo", typeof(HeatDetailInjection), nameof(HeatDetailInjection.ControlPanelUpdatedPostfix),
+                    "UpdateBlockDetailsInfo", typeof(HeatDetailInjector), nameof(HeatDetailInjector.ControlPanelUpdatedPostfix),
                     allOverloads: true);
             }
             else
@@ -68,6 +68,6 @@ internal static class Hooks
         BlockCompositions?.Run(BlockRawBake.Tick);
         ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
         ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
-        ThermalAviator?.Run(HeatDetailInjection.Tick); // only while the UI feature is on
+        ThermalAviator?.Run(HeatDetailInjector.Tick); // only while the UI feature is on
     }
 }

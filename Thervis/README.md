@@ -3,15 +3,15 @@
 Visual layer. Reads Thersys state; Thersys never references Thervis.
 Code that uses game types goes in `Game\Thervis\`.
 
-`Game\Thervis\HeatDetailInjection.cs` adds a plain Î”h energy
+`Game\Thervis\HeatDetailInjector.cs` adds a plain Î”h energy
 readout to functional block details, using the same thermal state and display
 data as the HUD. The resource node detail view has no active probe injection; probe research remains documented in the project notes.
 
 The floating `BlockIntegrityScreen` has a `Border` root. Its child is a 3-row,
 5-column `Grid`; the block status `StackPanel` contains the integrity
 `ProgressBar`. The user confirmed a layered strip works in the bar footprint.
-The official HUD visual is `Game\Thervis\HeatGaugeVisual.cs`, with
-independent lifecycle injection in `HeatGaugeInjection.cs`. It overlays
+The official HUD visualizer is `Game\Thervis\HeatGaugeVisualizer.cs`, with
+independent lifecycle injection in `HeatGaugeInjector.cs`. It overlays
 the HP bar with a ThermalEnergy-colored fill, profile checkpoint markers, a
 current-temperature cue positioned from 0 K to T_l, and an editable thermal
 status note. The injection reads the first block pair from the HUD view model
