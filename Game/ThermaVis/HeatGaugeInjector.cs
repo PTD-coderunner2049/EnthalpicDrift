@@ -1,4 +1,5 @@
-﻿using Avalonia;
+﻿using DeltaEnthalpy.ThermaVis;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using DeltaEnthalpy.Game.ThermaSys;

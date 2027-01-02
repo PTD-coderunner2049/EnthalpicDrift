@@ -71,7 +71,7 @@ public sealed class DeltaEnthalpyPlugin : IPlugin, IDisposable
             Log.Write($"Pump error: {ex.Message}");
         }
         Log.Flush();
-        Game.ThermaVis.ThermalAviatorLog.Flush();
+        ThermaVis.ThermalAviatorLog.Flush();
     }
 
     public void Dispose()

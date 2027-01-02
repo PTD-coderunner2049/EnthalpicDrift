@@ -1,6 +1,6 @@
 ﻿using System.Collections.Concurrent;
 
-namespace DeltaEnthalpy.Game.ThermaVis;
+namespace DeltaEnthalpy.ThermaVis;
 
 /// <summary>Writes ThermalAviator diagnostics to its own per-process log.</summary>
 internal static class ThermalAviatorLog

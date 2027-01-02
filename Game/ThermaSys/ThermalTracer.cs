@@ -37,17 +37,7 @@ internal static class ThermalTracer
 
         if (!_loaded)
         {
-            string legacyPath = Path.ChangeExtension(_path!, ".json");
-            string readPath = File.Exists(_path) ? _path! : legacyPath;
-            _hadSnapshot = ThermalEnergySnapshotFile.TryRead(readPath, _worldId!.Value.ToString("D"), out var snapshot);
-            if (_hadSnapshot && readPath != _path)
-            {
-                try { ThermalEnergySnapshotFile.WriteAtomic(_path!, snapshot); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    Log.Write($"Could not migrate thermal-energy snapshot to JSONC: {ex.Message}");
-                }
-            }
+            _hadSnapshot = ThermalEnergySnapshotFile.TryRead(_path!, _worldId!.Value.ToString("D"), out var snapshot);
             if (!_hadSnapshot)
                 Log.Write($"No usable thermal-energy snapshot for world {_worldId:D}; initializing live blocks as discovered.");
             else
@@ -122,6 +112,28 @@ internal static class ThermalTracer
         string root = Path.Combine(logRoot, "Tracers", "ThermalTracer");
         Directory.CreateDirectory(root);
         _path = Path.Combine(root, worldId.ToString("N") + ".jsonc");
+
+        // Carry over snapshots written under earlier folder names. The originals are kept.
+        string name = worldId.ToString("N") + ".json";
+        string[] legacyPaths =
+        [
+            Path.ChangeExtension(_path, ".json"),
+            Path.Combine(logRoot, "Traccers", "ThermalTracer", name),
+            Path.Combine(logRoot, "Trackers", "ThermalTracer", name),
+            Path.Combine(logRoot, "Trackers", "ThermalWatcher", name),
+            Path.Combine(logRoot, "Watcher", "ThermalWatcher", name),
+            Path.Combine(logRoot, "ThermalEnergy", name),
+        ];
+        try
+        {
+            string? source = ThermalEnergySnapshotFile.Migrate(_path, worldId.ToString("D"), legacyPaths);
+            if (source != null)
+                Log.Write($"Migrated thermal-energy snapshot from {source}.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"Could not migrate legacy thermal-energy snapshot: {ex.Message}");
+        }
     }
 
     private static void Save()

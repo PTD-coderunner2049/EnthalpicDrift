@@ -122,7 +122,7 @@ var tests = new (string Name, Func<bool> Run)[]
     ("CSV uses dot decimals on a comma-decimal PC", () =>
     {
         System.Globalization.CultureInfo.CurrentCulture = new("vi-VN");
-        var dir = Path.Combine(Path.GetTempPath(), "thersys-test-" + Guid.NewGuid());
+        var dir = Path.Combine(Path.GetTempPath(), "thermasys-test-" + Guid.NewGuid());
         RawRecipeCsv.Write(dir, Bake(A("plate", 0.25)));
         var text = File.ReadAllText(Path.Combine(dir, RawRecipeCsv.CompositionsFile));
         Directory.Delete(dir, true);

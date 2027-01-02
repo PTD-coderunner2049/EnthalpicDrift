@@ -38,6 +38,21 @@ internal static class ThermalEnergySnapshotFile
         }
     }
 
+    /// <summary>If path is missing, writes it from the newest valid legacy file and returns that file's path.</summary>
+    public static string? Migrate(string path, string worldId, IEnumerable<string> legacyPaths)
+    {
+        if (File.Exists(path))
+            return null;
+        foreach (string source in legacyPaths.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc))
+        {
+            if (!TryRead(source, worldId, out var snapshot))
+                continue;
+            WriteAtomic(path, snapshot);
+            return source;
+        }
+        return null;
+    }
+
     public static void WriteAtomic(string path, ThermalEnergySnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);

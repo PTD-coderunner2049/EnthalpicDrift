@@ -1,4 +1,5 @@
-﻿using DeltaEnthalpy.Game.ThermaSys;
+﻿using DeltaEnthalpy.ThermaVis;
+using DeltaEnthalpy.Game.ThermaSys;
 using DeltaEnthalpy.Game.ThermaVis;
 using SE2Core;
 
@@ -11,7 +12,7 @@ internal static class Hooks
 
     public static Feature ThermalBaker = null!;
 
-    public static Feature ThermalEnergy = null!;
+    public static Feature ThermalTracer = null!;
 
     public static Feature ThermalAviator = null!;
 
@@ -19,7 +20,7 @@ internal static class Hooks
     {
         BlockCompositions = Feature.Define("RawBaker", _ => { });
         ThermalBaker = Feature.Define("ThermalBaker", _ => { });
-        ThermalEnergy = Feature.Define("ThermalTracer", _ => { });
+        ThermalTracer = Feature.Define("ThermalTracer", _ => { });
         ThermalAviator = Feature.Define("ThermalAviator", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
@@ -67,7 +68,7 @@ internal static class Hooks
     {
         BlockCompositions?.Run(BlockRawBaker.Tick);
         ThermalBaker?.Run(BlockThermalBaker.Tick); // after RawBaker: reads its output
-        ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
+        ThermalTracer?.Run(ThermaSys.ThermalTracer.Tick); // after profiles: initializes supported blocks
         ThermalAviator?.Run(HeatDetailInjector.Tick); // only while the UI feature is on
     }
 }
