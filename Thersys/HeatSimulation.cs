@@ -1,6 +1,6 @@
-using EnthalpicDrift.Thersys.Shared;
+﻿using DeltaEnthalpy.Thersys.Shared;
 
-namespace EnthalpicDrift.Thersys;
+namespace DeltaEnthalpy.Thersys;
 
 /// <summary>
 /// Runs one step and combines the aspects: E_new = E + (S - P - Q_out) * dt.

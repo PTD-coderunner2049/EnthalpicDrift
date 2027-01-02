@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 
-namespace EnthalpicDrift.Game.Thervis;
+namespace DeltaEnthalpy.Game.Thervis;
 
 /// <summary>Writes ThermalAviationUI diagnostics to its own per-process log.</summary>
 internal static class ThermalAviationUiLog
@@ -24,7 +24,7 @@ internal static class ThermalAviationUiLog
                 {
                     string directory = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                        "SpaceEngineers2", "EnthalpicDrift_SimulationLog", "ThermalAviationUI");
+                        "SpaceEngineers2", "DeltaEnthalpy_SimulationLog", "ThermalAviationUI");
                     Directory.CreateDirectory(directory);
                     string path = Path.Combine(directory,
                         $"ThermalAviationUI_{DateTime.Now:yyyyMMdd_HHmmss}_{Environment.ProcessId}.log");

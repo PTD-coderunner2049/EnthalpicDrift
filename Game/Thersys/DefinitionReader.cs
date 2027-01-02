@@ -1,6 +1,6 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Reflection;
-using EnthalpicDrift.Thersys.Baker;
+using DeltaEnthalpy.Thersys.Baker;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks.Production.ItemConverters;
 using Keen.Game2.Simulation.WorldObjects.Items;
@@ -11,7 +11,7 @@ using Keen.VRage.Library.Mathematics;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace EnthalpicDrift.Game.Thersys;
+namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Copies block, recipe and item definitions out of the game into plain Thersys data.</summary>
 internal static class DefinitionReader

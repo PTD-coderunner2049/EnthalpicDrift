@@ -1,5 +1,5 @@
-using System.Globalization;
-using EnthalpicDrift.Thersys.Shared;
+﻿using System.Globalization;
+using DeltaEnthalpy.Thersys.Shared;
 using Keen.Game2.Simulation.GameSystems.GridId;
 using Keen.Game2.Simulation.RuntimeSystems.Saves;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
@@ -7,7 +7,7 @@ using Keen.Game2.Simulation.WorldObjects.CubeGrids;
 using Keen.VRage.DCS.Components;
 using SE2Core;
 
-namespace EnthalpicDrift.Game.Thersys;
+namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Tracks initialized thermal values and saves them in a sidecar keyed to the world GUID.</summary>
 internal static class BlockThermalEnergyWatch

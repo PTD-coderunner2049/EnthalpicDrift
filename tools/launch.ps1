@@ -1,9 +1,9 @@
-# Starts Space Engineers 2 (retail, Steam) with the EnthalpicDrift.dll sitting next to this script.
+﻿# Starts Space Engineers 2 (retail, Steam) with the DeltaEnthalpy.dll sitting next to this script.
 # A plugin needs the game build it was made for or newer - an older game refuses it. package.ps1
 # records that build in built-for.txt; if Steam's install is older, update the game in Steam.
 $ErrorActionPreference = "Stop"
-$plugin = Join-Path $PSScriptRoot "EnthalpicDrift.dll"
-if (-not (Test-Path $plugin)) { throw "EnthalpicDrift.dll not found next to this script." }
+$plugin = Join-Path $PSScriptRoot "DeltaEnthalpy.dll"
+if (-not (Test-Path $plugin)) { throw "DeltaEnthalpy.dll not found next to this script." }
 $minVersion = [version]"0.0"
 $builtFor = Join-Path $PSScriptRoot "built-for.txt"
 if (Test-Path $builtFor) { [void][version]::TryParse((Get-Content $builtFor -Raw).Trim(), [ref]$minVersion) }
@@ -23,7 +23,7 @@ if ($version -and $version -lt $minVersion) {
 $gameExe = Join-Path $gameDir "SpaceEngineers2.exe"
 Write-Host "Game:   $gameExe ($version)"
 Write-Host "Plugin: $plugin"
-Write-Host "Log:    $env:APPDATA\SpaceEngineers2\EnthalpicDrift\"
+Write-Host "Log:    $env:APPDATA\SpaceEngineers2\DeltaEnthalpy\"
 $steamExe = (Get-Process steam -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Path)
 if (-not $steamExe) { throw "Steam must be running to launch Space Engineers 2 with the plugin." }
 Start-Process $steamExe -ArgumentList "-applaunch 1133870 -plugins:`"$plugin`""

@@ -1,8 +1,8 @@
-EnthalpicDrift thermal UI — next session
+﻿DeltaEnthalpy thermal UI â€” next session
 
 Current build: Game2.Client 4.1.1.97. Build succeeds.
 
-Discovery: BlockIntegrityScreen content is Border > Grid (3 rows × 5 columns).
+Discovery: BlockIntegrityScreen content is Border > Grid (3 rows Ã— 5 columns).
 Its block status StackPanel contains the integrity ProgressBar. The probe now
 inserts the HUD card immediately after that ProgressBar. Welder and grinder
 showed the same HUD screen ID, suggesting one shared BlockIntegrityScreen.
@@ -11,7 +11,7 @@ Check in game:
 1. Confirm the card sits directly below the integrity bar.
 2. Switch welder/grinder and change target; confirm the card follows correctly.
 3. Close targeting; confirm the card detaches without an error.
-4. Check the Control Panel Δh readout and retained resource-node C card.
+4. Check the Control Panel Î”h readout and retained resource-node C card.
 
-Latest tree log: docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log
+Latest tree log: docs/UI test results/DeltaEnthalpy_SimulationLog_20270102_005222_4256.log
 Control Panel: Game/Thervis/ThermalEnergyControlPanelInjection.cs

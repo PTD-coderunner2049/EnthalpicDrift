@@ -1,6 +1,6 @@
-using EnthalpicDrift.Thersys.Baker;
+﻿using DeltaEnthalpy.Thersys.Baker;
 
-namespace EnthalpicDrift.Thersys.Shared;
+namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <param name="MassKg">Indexed by <see cref="Material"/>.</param>
 /// <param name="Incompatible">Why the heat system must skip this block (TE-10), or null.</param>

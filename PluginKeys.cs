@@ -1,8 +1,8 @@
-// Rebindable keys for this plugin.
+﻿// Rebindable keys for this plugin.
 using System.Text.Json;
 using Keen.VRage.Core.Input;
 
-namespace EnthalpicDrift;
+namespace DeltaEnthalpy;
 
 /// <summary>
 /// Keys a player can rebind without rebuilding. Resolve each key ONCE and poll the result:

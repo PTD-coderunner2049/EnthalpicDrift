@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Baker;
+﻿namespace DeltaEnthalpy.Thersys.Baker;
 
 /// <summary>
 /// Expands each block's components through production recipes until only ores remain, then

@@ -1,6 +1,6 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
-namespace EnthalpicDrift.Thersys.Shared;
+namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Live, deployment-wide settings loaded from config.jsonc on the engine thread.</summary>
 public static class SharedConfig

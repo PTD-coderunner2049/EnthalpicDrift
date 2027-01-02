@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Radiance;
+﻿namespace DeltaEnthalpy.Thersys.Radiance;
 
 /// <summary>Aspect Radiance (WIP in the design doc): heat lost through open faces.</summary>
 internal static class RadianceModel

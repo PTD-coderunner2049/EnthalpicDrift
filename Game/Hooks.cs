@@ -1,8 +1,8 @@
-﻿using EnthalpicDrift.Game.Thersys;
-using EnthalpicDrift.Game.Thervis;
+﻿using DeltaEnthalpy.Game.Thersys;
+using DeltaEnthalpy.Game.Thervis;
 using SE2Core;
 
-namespace EnthalpicDrift.Game;
+namespace DeltaEnthalpy.Game;
 
 [FeatureDeclarations]
 internal static class Hooks

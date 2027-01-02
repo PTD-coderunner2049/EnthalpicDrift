@@ -1,7 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 
-namespace EnthalpicDrift.Thersys.Baker;
+namespace DeltaEnthalpy.Thersys.Baker;
 
 /// <summary>Writes the review files. UTF-8 with BOM and '.' decimals, whatever the PC's locale.</summary>
 public static class RawRecipeCsv

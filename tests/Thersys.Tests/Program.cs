@@ -1,8 +1,8 @@
-using EnthalpicDrift.Thersys;
-using EnthalpicDrift.Thersys.Baker;
-using EnthalpicDrift.Thersys.Enthalpy;
-using EnthalpicDrift.Thersys.Temperature;
-using EnthalpicDrift.Thersys.Shared;
+﻿using DeltaEnthalpy.Thersys;
+using DeltaEnthalpy.Thersys.Baker;
+using DeltaEnthalpy.Thersys.Enthalpy;
+using DeltaEnthalpy.Thersys.Temperature;
+using DeltaEnthalpy.Thersys.Shared;
 
 // Ore "fe" and "si" (1 kg); 2 fe -> 1 plate; 1 plate + 3 si -> 2 motor.
 var items = new[]

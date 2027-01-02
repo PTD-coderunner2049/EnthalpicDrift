@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Baker;
+﻿namespace DeltaEnthalpy.Thersys.Baker;
 
 // Plain copies of the game's definitions, so the baking logic runs without the game.
 

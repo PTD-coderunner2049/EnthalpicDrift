@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>A block carries at most one flag (TE-06).</summary>
 internal enum ThermalFlag

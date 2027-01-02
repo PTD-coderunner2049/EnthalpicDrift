@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>One placed block as Thersys sees it: plain data, no game types.</summary>
 internal sealed class BlockThermalState

@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Design doc, "Flag conditions". Meltdown stays on until E drops below C_s.</summary>
 internal static class FlagRules

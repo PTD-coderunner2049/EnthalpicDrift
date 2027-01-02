@@ -1,7 +1,7 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace EnthalpicDrift.Thersys.Shared;
+namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Design doc "Modifier variables". Material properties are deliberately not here.</summary>
 public sealed record Modifiers
@@ -73,7 +73,7 @@ public sealed record ModConfig
         "Omd": 0.03 //Meltdown integrity damage (3% of total)
       },
       "OreNames": {}
-      /*lets you map an ore name from the game to a material symbol when the name doesn’t match automatically. For example:
+      /*lets you map an ore name from the game to a material symbol when the name doesnâ€™t match automatically. For example:
         "OreNames": {
           "Silicium": "Si"
         }

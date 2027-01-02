@@ -1,22 +1,22 @@
-# Enthalpic Drift
+﻿# Delta Enthalpy
 
 A Space Engineers 2 prototype plugin following Keen Software House's PrototypeEngineers project layout. The design (Module 1: Thersys, a heat system) is in `docs\`. The project currently contains the plugin scaffold; gameplay features have not yet been added.
 
 ## Build and run
 
-- Open `EnthalpicDrift.slnx` or `EnthalpicDrift.csproj` in Visual Studio, or run `dotnet build .\EnthalpicDrift.csproj` from this folder.
+- Open `DeltaEnthalpy.slnx` or `DeltaEnthalpy.csproj` in Visual Studio, or run `dotnet build .\DeltaEnthalpy.csproj` from this folder.
 - The game runs on .NET 9; the project targets `net9.0`. Use .NET SDK 9 or newer.
 - `Game2Dir.local.props` stores this machine's game path and is ignored by source control. `tools\find-game.ps1` can discover the retail Steam install if needed.
 - Close any running game before deployment. Run `run-game.ps1 -NoLaunch` to build and deploy only, or `run-game.ps1` to build, deploy, and launch through Steam.
-- The deployed DLL and Harmony dependency go under `bin\Deploy`. Steam Launch Options can use `-plugins:"C:\full\path\to\EnthalpicDrift.dll"` with the deployed DLL path.
-- Plugin logs are under `%APPDATA%\SpaceEngineers2\EnthalpicDrift\`. To confirm it is active, open the newest log for the game process and find `PROTOTYPE ACTIVE: game-thread tick is running.`; `Plugin loaded; waiting for the game engine.` alone does not confirm the game tick started.
+- The deployed DLL and Harmony dependency go under `bin\Deploy`. Steam Launch Options can use `-plugins:"C:\full\path\to\DeltaEnthalpy.dll"` with the deployed DLL path.
+- Plugin logs are under `%APPDATA%\SpaceEngineers2\DeltaEnthalpy\`. To confirm it is active, open the newest log for the game process and find `PROTOTYPE ACTIVE: game-thread tick is running.`; `Plugin loaded; waiting for the game engine.` alone does not confirm the game tick started.
 
 Back up worlds before testing new behavior. To disable the plugin, start the game without its `-plugins:` argument.
 
 ## Project layout
 
 ```
-EnthalpicDriftPlugin.cs   entry point
+DeltaEnthalpyPlugin.cs   entry point
 Game/                     the only place that reads or writes SE2 (hooks, adapters)
 Thersys/                  logic: heat calculation
   Shared/                 block state, thresholds, flags, material tables
@@ -40,7 +40,7 @@ It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of 
 
 **Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
 
-**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\EnthalpicDrift\Cache\RawBake\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
+**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\DeltaEnthalpy\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\DeltaEnthalpy\Cache\RawBake\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
 
 ## Code rules
 

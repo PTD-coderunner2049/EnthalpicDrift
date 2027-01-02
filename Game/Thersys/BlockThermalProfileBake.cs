@@ -1,9 +1,9 @@
-using System.Diagnostics;
-using EnthalpicDrift.Thersys;
-using EnthalpicDrift.Thersys.Shared;
+﻿using System.Diagnostics;
+using DeltaEnthalpy.Thersys;
+using DeltaEnthalpy.Thersys.Shared;
 using SE2Core;
 
-namespace EnthalpicDrift.Game.Thersys;
+namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Rebakes block thermal profiles whenever the material store changes (world load or config edit).</summary>
 internal static class BlockThermalProfileBake

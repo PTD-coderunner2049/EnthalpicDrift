@@ -1,11 +1,11 @@
-# Builds Release and zips a package a player can run without building anything:
-#   EnthalpicDrift.dll, 0Harmony.dll, launch.cmd (double-click), launch.ps1, find-game.ps1, README.md, 0Harmony-LICENSE.txt,
+﻿# Builds Release and zips a package a player can run without building anything:
+#   DeltaEnthalpy.dll, 0Harmony.dll, launch.cmd (double-click), launch.ps1, find-game.ps1, README.md, 0Harmony-LICENSE.txt,
 #   built-for.txt (the game build it was compiled against - the launcher won't pick an older one)
-# Output: dist\EnthalpicDrift_v<version>.zip
+# Output: dist\DeltaEnthalpy_v<version>.zip
 param([string]$Version = "0.1.0")
 $ErrorActionPreference = "Stop"
 $repo = $PSScriptRoot
-$name = "EnthalpicDrift"
+$name = "DeltaEnthalpy"
 
 dotnet build (Join-Path $repo "$name.csproj") -c Release --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "Release build failed" }

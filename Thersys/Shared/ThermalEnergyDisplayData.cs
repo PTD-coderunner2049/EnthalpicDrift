@@ -1,7 +1,7 @@
-using System.Globalization;
-using EnthalpicDrift.Thersys.Temperature;
+﻿using System.Globalization;
+using DeltaEnthalpy.Thersys.Temperature;
 
-namespace EnthalpicDrift.Thersys.Shared;
+namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Read-only, game-independent values needed to render one block's thermal state.</summary>
 internal readonly record struct ThermalEnergyDisplayData(

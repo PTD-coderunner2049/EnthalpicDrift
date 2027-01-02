@@ -1,10 +1,10 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using EnthalpicDrift.Thersys.Baker;
+using DeltaEnthalpy.Thersys.Baker;
 using SE2Core;
 
-namespace EnthalpicDrift.Game.Thersys;
+namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Persistent cache for the result of the raw-material bake.</summary>
 internal static class RawBakeCache

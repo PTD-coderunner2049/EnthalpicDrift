@@ -3,8 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using EnthalpicDrift.Game.Thersys;
-using EnthalpicDrift.Thersys.Shared;
+using DeltaEnthalpy.Game.Thersys;
+using DeltaEnthalpy.Thersys.Shared;
 using Keen.Game2.Simulation.StreamedUI.Terminal.ControlPanel;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
 using SE2Core;
@@ -12,7 +12,7 @@ using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace EnthalpicDrift.Game.Thervis;
+namespace DeltaEnthalpy.Game.Thervis;
 
 /// <summary>Adds the selected block's thermal energy to its Control Panel details.</summary>
 internal static class HeatDetailInjection

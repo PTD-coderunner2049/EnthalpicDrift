@@ -1,4 +1,4 @@
-# Build -> copy to bin\Deploy -> launch Space Engineers 2 with the plugin.
+﻿# Build -> copy to bin\Deploy -> launch Space Engineers 2 with the plugin.
 # The game locks the DLL it loaded, so it always runs a deploy COPY and the build output stays writable.
 #   run-game.ps1            build, deploy, launch
 #   run-game.ps1 -NoLaunch  build + deploy only (then start the game yourself, e.g. from Steam)
@@ -9,7 +9,7 @@ param([switch]$NoBuild, [switch]$NoLaunch)
 $ErrorActionPreference = "Stop"
 
 $repo = $PSScriptRoot
-$name = "EnthalpicDrift"
+$name = "DeltaEnthalpy"
 $deployDir = Join-Path $repo "bin\Deploy"
 $deployed = Join-Path $deployDir "$name.dll"
 
@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force $deployDir | Out-Null
 Copy-Item (Join-Path $repo "bin\Debug\*.dll") $deployDir -Force   # plugin + 0Harmony.dll
 Copy-Item (Join-Path $repo "bin\Debug\*.pdb") $deployDir -Force -ErrorAction SilentlyContinue
 Write-Host "Deployed: $deployed"
-Write-Host "Plugin log: $env:APPDATA\SpaceEngineers2\EnthalpicDrift\"
+Write-Host "Plugin log: $env:APPDATA\SpaceEngineers2\DeltaEnthalpy\"
 Write-Host "Game log:   $env:APPDATA\SpaceEngineers2\Temp\Logs\"
 
 if ($NoLaunch) {

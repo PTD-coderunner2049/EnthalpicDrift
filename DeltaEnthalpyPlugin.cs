@@ -1,16 +1,16 @@
-using EnthalpicDrift.Thersys.Shared;
+﻿using DeltaEnthalpy.Thersys.Shared;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
 using SE2Core;
 
-namespace EnthalpicDrift;
+namespace DeltaEnthalpy;
 
 /// <summary>Minimal SE2 plugin entry point. Keep constructor work safe for the bootstrap process.</summary>
-public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
+public sealed class DeltaEnthalpyPlugin : IPlugin, IDisposable
 {
     private static readonly string DeployFolder =
-        System.IO.Path.GetDirectoryName(typeof(EnthalpicDriftPlugin).Assembly.Location) ?? AppContext.BaseDirectory;
+        System.IO.Path.GetDirectoryName(typeof(DeltaEnthalpyPlugin).Assembly.Location) ?? AppContext.BaseDirectory;
 
     private readonly Timer _timer;
     private bool _installed;
@@ -18,11 +18,11 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
     private int _tickQueued;
     private volatile bool _disposed;
 
-    public EnthalpicDriftPlugin()
+    public DeltaEnthalpyPlugin()
     {
-        Log.Init("EnthalpicDrift_SimulationLog");
+        Log.Init("DeltaEnthalpy_SimulationLog");
         Log.Write(
-        "⟬EnthalpicDrift⟭ by St. Milan #ilovemilord.op@gmail.com\n" +
+        "âŸ¬DeltaEnthalpyâŸ­ by St. Milan #ilovemilord.op@gmail.com\n" +
         "         --- ProtoDevon Consortium ---\n" +
         "  Plugin loaded; waiting for the game engine."
         );
@@ -38,7 +38,7 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                 if (!_installed)
                 {
                     _installed = true;
-                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.enthalpicdrift")); }
+                    try { Feature.InstallAll(new HarmonyLib.Harmony("se2.deltaenthalpy")); }
                     catch (Exception ex) { Log.Write($"Install failed: {ex}"); }
                 }
 
@@ -55,7 +55,7 @@ public sealed class EnthalpicDriftPlugin : IPlugin, IDisposable
                         // Keep profile and persistence bookkeeping current. SimBreaker gates
                         // thermal behavior when the simulation step is connected.
                         SharedConfig.Refresh(DeployFolder, Log.Write);
-                        global::EnthalpicDrift.Game.Hooks.Tick();
+                        global::DeltaEnthalpy.Game.Hooks.Tick();
 
                         if (!_reportedActive)
                         {

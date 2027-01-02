@@ -1,4 +1,4 @@
-BLOCK COMPOSITION BAKE - TECHNICAL SOLUTION
+﻿BLOCK COMPOSITION BAKE - TECHNICAL SOLUTION
 Branch: module/thersys        Written: 2026-12-31
 
 GOAL
@@ -19,7 +19,7 @@ FLOW
             recursively, until only ores remain. Results are cached per item.
 4. Store     BlockRawBake.Compositions, an in-memory dictionary keyed by block definition GUID.
             Rebuilt each world load. No database.
-5. Export   %APPDATA%\SpaceEngineers2\EnthalpicDrift\EnthalpicDrift_SimulationLog\Baker\
+5. Export   %APPDATA%\SpaceEngineers2\DeltaEnthalpy\DeltaEnthalpy_SimulationLog\Baker\
               BlockCompositions.csv   BlockName, BlockId, RawMaterial, MassKg (one row per pair)
               Contaminated.csv          skipped blocks, and items with more than one recipe
             Both are overwritten on each world load.

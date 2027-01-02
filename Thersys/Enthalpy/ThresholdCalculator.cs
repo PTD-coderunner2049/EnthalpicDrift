@@ -1,6 +1,6 @@
-using EnthalpicDrift.Thersys.Shared;
+﻿using DeltaEnthalpy.Thersys.Shared;
 
-namespace EnthalpicDrift.Thersys.Enthalpy;
+namespace DeltaEnthalpy.Thersys.Enthalpy;
 
 /// <summary>Aspect Enthalpy: a block's material masses to its thresholds.</summary>
 internal static class ThresholdCalculator

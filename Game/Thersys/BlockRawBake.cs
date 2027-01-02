@@ -1,9 +1,9 @@
-using System.Diagnostics;
-using EnthalpicDrift.Thersys.Baker;
-using EnthalpicDrift.Thersys.Shared;
+﻿using System.Diagnostics;
+using DeltaEnthalpy.Thersys.Baker;
+using DeltaEnthalpy.Thersys.Shared;
 using SE2Core;
 
-namespace EnthalpicDrift.Game.Thersys;
+namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Bakes block compositions once per world load and writes them for review. Engine thread only.</summary>
 internal static class BlockRawBake

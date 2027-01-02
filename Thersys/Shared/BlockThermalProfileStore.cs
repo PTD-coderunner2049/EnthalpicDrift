@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>One block type's baked thermal attributes.</summary>
 /// <param name="T_s">Temperature (K) at C_s. For display only, not an input to any flag.</param>

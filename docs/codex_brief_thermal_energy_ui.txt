@@ -258,7 +258,7 @@ for a heat bar near functional status and C for future wasted-heat information.
 The HUD probe logged `Content= Avalonia.Controls.Border` and skipped attachment
 because it only handles Panel roots, which explains the missing HUD card. The
 latest HUD tree inspection (Game2.Client 4.1.1.97, log
-`docs/UI test results/EnthalpicDrift_SimulationLog_20270102_005222_4256.log`)
+`docs/UI test results/DeltaEnthalpy_SimulationLog_20270102_005222_4256.log`)
 found a Border child Grid with 3 rows and 5 columns. The block status StackPanel
 contains the integrity ProgressBar. The probe was updated to insert the card
 immediately after this ProgressBar rather than overlaying the whole HUD. The
@@ -270,7 +270,7 @@ The log also recorded a detach error from the earlier wrapper-based approach;
 the current insertion approach leaves the Border child intact and removes the
 card from its parent StackPanel on detach. Styling and ThermalEnergy data
 binding follow after the mounts are reliable. Snapshot files now live at
-`%APPDATA%\SpaceEngineers2\EnthalpicDrift_SimulationLog\Watcher\ThermalWatcher\`;
+`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Watcher\ThermalWatcher\`;
 the tracker migrates per-world snapshots from the former `ThermalEnergy`
 folder when encountered.
 

@@ -1,10 +1,10 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
-using EnthalpicDrift.Thersys.Enthalpy;
-using EnthalpicDrift.Thersys.Shared;
-using EnthalpicDrift.Thersys.Temperature;
+using DeltaEnthalpy.Thersys.Enthalpy;
+using DeltaEnthalpy.Thersys.Shared;
+using DeltaEnthalpy.Thersys.Temperature;
 
-namespace EnthalpicDrift.Thersys;
+namespace DeltaEnthalpy.Thersys;
 
 /// <summary>Combines Enthalpy and Temperature: material masses to block thermal profiles, and their review CSV.</summary>
 internal static class ThermalProfileBaker

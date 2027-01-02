@@ -1,6 +1,6 @@
-using EnthalpicDrift.Thersys.Shared;
+﻿using DeltaEnthalpy.Thersys.Shared;
 
-namespace EnthalpicDrift.Thersys.Temperature;
+namespace DeltaEnthalpy.Thersys.Temperature;
 
 /// <summary>Aspect Temperature: stored energy (MJ) to temperature (K), by the doc's reference method.</summary>
 internal static class TemperatureLookup

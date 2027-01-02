@@ -1,6 +1,6 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
-namespace EnthalpicDrift.Thersys.Shared;
+namespace DeltaEnthalpy.Thersys.Shared;
 
 internal sealed record ThermalEnergyEntry(string BlockKey, double ThermalEnergy);
 

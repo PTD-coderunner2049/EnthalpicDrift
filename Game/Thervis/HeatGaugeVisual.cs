@@ -1,9 +1,9 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using EnthalpicDrift.Thersys.Shared;
+using DeltaEnthalpy.Thersys.Shared;
 
-namespace EnthalpicDrift.Game.Thervis;
+namespace DeltaEnthalpy.Game.Thervis;
 
 /// <summary>Thermal energy bar placed immediately below the native integrity bar.</summary>
 internal sealed class HeatGaugeVisual

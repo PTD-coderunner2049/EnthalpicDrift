@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Live thermal states keyed by a game-adapter-defined placed-block key.</summary>
 internal static class BlockThermalStateStore

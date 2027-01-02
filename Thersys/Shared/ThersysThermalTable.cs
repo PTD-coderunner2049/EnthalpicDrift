@@ -1,4 +1,4 @@
-namespace EnthalpicDrift.Thersys.Shared;
+﻿namespace DeltaEnthalpy.Thersys.Shared;
 
 /// <summary>Column order of every material table and mass array.</summary>
 public enum Material { Si, Ti, Cr, Fe, Mg, Ni, Co, Cu, Pt, Ag, Au, Pb }

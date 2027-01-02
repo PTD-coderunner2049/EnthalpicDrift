@@ -1,14 +1,14 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using EnthalpicDrift.Game.Thersys;
-using EnthalpicDrift.Thersys.Shared;
+using DeltaEnthalpy.Game.Thersys;
+using DeltaEnthalpy.Thersys.Shared;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace EnthalpicDrift.Game.Thervis;
+namespace DeltaEnthalpy.Game.Thervis;
 
 /// <summary>Lifecycle adapter for the HUD visual; kept separate from Control Panel research probes.</summary>
 internal static class HeatGaugeInjection
