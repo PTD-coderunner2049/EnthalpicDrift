@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using EnthalpicDrift.Game.Thersys;
@@ -11,10 +11,10 @@ using System.Runtime.CompilerServices;
 namespace EnthalpicDrift.Game.Thervis;
 
 /// <summary>Lifecycle adapter for the HUD visual; kept separate from Control Panel research probes.</summary>
-internal static class ThermalEnergyHudInjection
+internal static class HeatGaugeInjection
 {
     private const string IntegrityScreenName = "Keen.Game2.Client.UI.HUD.Blocks.BlockIntegrityScreen";
-    private static readonly ConditionalWeakTable<Control, ThermalEnergyHudVisual> Attached = new();
+    private static readonly ConditionalWeakTable<Control, HeatGaugeVisual> Attached = new();
     private static readonly ConditionalWeakTable<object, Control> ScreensByViewModel = new();
     private static readonly ConditionalWeakTable<Control, BindingDiagnostics> Diagnostics = new();
     private const BindingFlags ReflectionFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -48,7 +48,7 @@ internal static class ThermalEnergyHudInjection
 
             TextBlock? status = stack.Children.OfType<TextBlock>()
                 .FirstOrDefault(text => text.Text?.StartsWith("Status:", StringComparison.OrdinalIgnoreCase) == true);
-            var visual = ThermalEnergyHudVisual.Attach(stack, barIndex, status);
+            var visual = HeatGaugeVisual.Attach(stack, barIndex, status);
             Attached.Add(screen, visual);
             RegisterViewModel(screen);
             Refresh(screen, screen.DataContext);
@@ -143,16 +143,27 @@ internal static class ThermalEnergyHudInjection
         }
 
         var display = ThermalEnergyDisplayData.Create(state, profile);
+        ThermalFlag flag = ResolveFlag(state.ThermalEnergy, profile.Thresholds, state.Flag);
         string note = display.IsAvailable
             ? display.FormatEnergy()
             : "Thermal data unavailable";
-        // ThermalFlag remains None until flag behavior is implemented in Thersys.
-        visual.Update(display, profile, ThermalFlag.None, note);
+        visual.Update(display, profile, flag, note);
         LogBinding(screen,
             display.IsAvailable
                 ? $"target {key}; {display.FormatEnergy()}; {display.FormatTemperature()}"
                 : $"target {key}; thermal display data unavailable",
             display.IsAvailable ? $"available:{key}" : $"invalid:{key}");
+    }
+
+    internal static ThermalFlag ResolveFlag(double energy, EnthalpyThresholds thresholds, ThermalFlag storedFlag = ThermalFlag.None)
+    {
+        if (storedFlag == ThermalFlag.Meltdown && energy >= thresholds.C_s)
+            return ThermalFlag.Meltdown;
+        if (energy >= thresholds.C_m) return ThermalFlag.Meltdown;
+        if (energy >= thresholds.C_s) return ThermalFlag.Overheated;
+        if (energy < thresholds.C_z) return ThermalFlag.Deepfreeze;
+        if (energy < thresholds.C_f) return ThermalFlag.Frozen;
+        return ThermalFlag.None;
     }
 
     private static void LogBinding(Control screen, string message, string signature)
