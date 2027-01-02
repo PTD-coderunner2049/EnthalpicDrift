@@ -19,8 +19,8 @@ public sealed record Modifiers
 public sealed record Toggles
 {
     public bool SimBreaker { get; init; } = false;
-    public bool RawBake { get; init; } = true;
-    public bool ThermalProfileBake { get; init; } = true;
+    public bool RawBaker { get; init; } = true;
+    public bool ThermalBaker { get; init; } = true;
     public bool UseBakeCache { get; init; } = true;
     public bool ExportCsv { get; init; } = true;
     /// <summary>One-shot request: restore every setting to its default, then clear this toggle.</summary>
@@ -47,30 +47,28 @@ public sealed record ModConfig
 
     public string ToJson() => JsonSerializer.Serialize(this, Options);
 
-    // Keep the human-edited guidance in the canonical file; JsonSerializer intentionally omits comments.
     public const string DefaultJsonc = """
     {
-      // DeltaEnthalpy / ThermaSys settings for this deployed plugin. Shared by every world and reloaded when saved.
+      // DeltaEnthalpy Shared globally by world's'.
       "Toggles": {
         "SimBreaker": false,
-        "RawBake": true,
-        "ThermalProfileBake": true,
+        "RawBaker": true,
+        "ThermalBaker": true,
         "UseBakeCache": true,
         "ExportCsv": true,
-        // Thermal profiles are rebaked when modifiers change; only RawBake currently uses its cache.
         "ResetParameter": false
-        // Set true and save to restore all toggles, modifiers, and ore names to defaults. It clears itself after reset.
-        // Malformed JSON or unknown keys cause the config to be rebuilt with defaults.
+        // Set to true -> restore to defaults.
+        // Malformed JSON/unknown keys cause forced reset.
       },
       "Modifiers": {
-        "X": 0.35, // ThermaSys X: melted share of total block mass required to trigger the meltdown flag.
-        "O": 0.8, // ThermaSys O: overheated threshold as a share of the meltdown threshold.
-        "Oup": 1.9, // ThermalVis performance multiplier while overheated.
-        "Zup": 3, // ThermalVis performance multiplier while frozen.
-        "Zdup": 1.5, // ThermalVis external damage multiplier while frozen.
-        "Ddup": 5, // ThermalVis external damage multiplier while deep-frozen.
-        "Od": 0.01, // ThermalVis integrity damage per update while overheated.
-        "Omd": 0.03 // ThermalVis integrity damage per update during meltdown.
+        "X": 0.35,      // Melted share of total block mass required to trigger the meltdown flag.
+        "O": 0.8,       // Overheated threshold as a share of the meltdown threshold.
+        "Oup": 1.9,     // Performance multiplier while overheated.
+        "Zup": 3,       // Performance multiplier while frozen.
+        "Zdup": 1.5,    // External damage multiplier while frozen.
+        "Ddup": 5,      // External damage multiplier while deep-frozen.
+        "Od": 0.01,     // Integrity damage per update while overheated.
+        "Omd": 0.03     // Integrity damage per update during meltdown.
       },
       "OreNames": {}
       /* Map game ore names to material symbols when automatic matching fails. For example:
@@ -86,6 +84,7 @@ public sealed record ModConfig
     /// <summary>Throws JsonException for bad JSON or unknown keys. Out-of-range values fall back to defaults.</summary>
     public static ModConfig Parse(string json, Action<string> warn)
     {
+        json = json.Replace("\"RawBake\"", "\"RawBaker\"").Replace("\"ThermalProfileBake\"", "\"ThermalBaker\"");
         var read = JsonSerializer.Deserialize<ModConfig>(json, Options) ?? new();
         var m = read.Modifiers ?? new();
         var d = new Modifiers();

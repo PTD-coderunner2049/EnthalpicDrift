@@ -7,7 +7,7 @@ using DeltaEnthalpy.ThermaSys.Temperature;
 namespace DeltaEnthalpy.ThermaSys;
 
 /// <summary>Combines Enthalpy and Temperature: material masses to block thermal profiles, and their review CSV.</summary>
-internal static class ThermalProfileBaker
+internal static class ThermalBaker
 {
     public const string FileName = "BlockThermalProfiles.csv";
 

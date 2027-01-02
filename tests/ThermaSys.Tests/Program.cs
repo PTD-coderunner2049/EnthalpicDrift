@@ -168,7 +168,7 @@ var tests = new (string Name, Func<bool> Run)[]
     ("Config keeps defaults for missing and bad values", () =>
     {
         var c = ModConfig.Parse("{ // note\n \"modifiers\": { \"X\": 7, \"O\": 0.5 }, }", _ => { });
-        return c.Modifiers.X == 0.35 && c.Modifiers.O == 0.5 && c.Modifiers.Zup == 3 && c.Toggles.RawBake;
+        return c.Modifiers.X == 0.35 && c.Modifiers.O == 0.5 && c.Modifiers.Zup == 3 && c.Toggles.RawBaker;
     }),
     ("Config file is created, reloaded and the breaker read", () =>
     {
@@ -220,7 +220,7 @@ var tests = new (string Name, Func<bool> Run)[]
             new BlockRawMaterials("ok", "Block", example, null),
             new BlockRawMaterials("no", "Other", example, "unsupported material"),
         };
-        var profiles = ThermalProfileBaker.Bake(blocks, new Modifiers { X = 0.30, O = 0.5 });
+        var profiles = ThermalBaker.Bake(blocks, new Modifiers { X = 0.30, O = 0.5 });
         double initial = ThermaSysThermalTable.Default.BlockEnergy(ThermaSysThermalTable.Default.RowAt(293.15), example);
         return profiles.Count == 1 && profiles[0].BlockId == "ok" && profiles[0].TotalKg == 120
             && Math.Abs(profiles[0].InitialThermalEnergy - initial) < 1e-9 && Near(initial, 8.798)

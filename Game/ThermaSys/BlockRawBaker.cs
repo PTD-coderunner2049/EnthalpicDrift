@@ -42,7 +42,7 @@ internal static class BlockRawBaker
                 Publish(_result);
             return;
         }
-        if (!toggles.RawBake || _attempts >= MaxAttempts)
+        if (!toggles.RawBaker || _attempts >= MaxAttempts)
             return;
         _attempts++;
 

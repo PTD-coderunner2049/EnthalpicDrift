@@ -9,7 +9,7 @@ internal static class Hooks
 {
     public static Feature BlockCompositions = null!;
 
-    public static Feature ThermalProfiles = null!;
+    public static Feature ThermalBaker = null!;
 
     public static Feature ThermalEnergy = null!;
 
@@ -18,7 +18,7 @@ internal static class Hooks
     public static void Declare()
     {
         BlockCompositions = Feature.Define("RawBaker", _ => { });
-        ThermalProfiles = Feature.Define("ThermalProfileBaker", _ => { });
+        ThermalBaker = Feature.Define("ThermalBaker", _ => { });
         ThermalEnergy = Feature.Define("ThermalTracer", _ => { });
         ThermalAviator = Feature.Define("ThermalAviator", f =>
         {
@@ -66,7 +66,7 @@ internal static class Hooks
     public static void Tick()
     {
         BlockCompositions?.Run(BlockRawBaker.Tick);
-        ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
+        ThermalBaker?.Run(BlockThermalBaker.Tick); // after RawBaker: reads its output
         ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
         ThermalAviator?.Run(HeatDetailInjector.Tick); // only while the UI feature is on
     }

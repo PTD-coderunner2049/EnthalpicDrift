@@ -14,7 +14,7 @@ internal static class BakerOutputPaths
                 "SpaceEngineers2", Log.Short);
         string root = Path.Combine(logRoot, "Bakers");
         string rawFolder = Path.Combine(root, "RawBaker");
-        string profileFolder = Path.Combine(root, "ThermalProfileBaker");
+        string profileFolder = Path.Combine(root, "ThermalBaker");
         Directory.CreateDirectory(rawFolder);
         Directory.CreateDirectory(profileFolder);
         MigrateLegacyFiles(logRoot, rawFolder, profileFolder);
@@ -29,27 +29,41 @@ internal static class BakerOutputPaths
         _legacyFilesMigrated = true;
 
         string legacyFolder = Path.Combine(logRoot, "Baker");
-        if (!Directory.Exists(legacyFolder))
-            return;
-
-        foreach (string source in Directory.EnumerateFiles(legacyFolder))
+        if (Directory.Exists(legacyFolder))
         {
-            string fileName = Path.GetFileName(source);
-            string destinationFolder = fileName.Equals("BlockThermalProfiles.csv", StringComparison.OrdinalIgnoreCase)
-                ? profileFolder
-                : rawFolder;
-            string destination = Path.Combine(destinationFolder, fileName);
-            if (File.Exists(destination))
-                continue;
-            try
+            foreach (string source in Directory.EnumerateFiles(legacyFolder))
             {
-                File.Move(source, destination);
-                Log.Write($"Migrated baker output {fileName} to {Path.GetFileName(destinationFolder)}.");
+                string fileName = Path.GetFileName(source);
+                string destinationFolder = fileName.Equals("BlockThermalProfiles.csv", StringComparison.OrdinalIgnoreCase)
+                    ? profileFolder
+                    : rawFolder;
+                MoveLegacyFile(source, Path.Combine(destinationFolder, fileName), fileName, Path.GetFileName(destinationFolder));
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        }
+
+        string oldThermalBakerFolder = Path.Combine(Path.GetDirectoryName(profileFolder)!, "ThermalProfileBaker");
+        if (Directory.Exists(oldThermalBakerFolder))
+        {
+            foreach (string source in Directory.EnumerateFiles(oldThermalBakerFolder))
             {
-                Log.Write($"Could not migrate baker output {fileName}: {ex.Message}");
+                string fileName = Path.GetFileName(source);
+                MoveLegacyFile(source, Path.Combine(profileFolder, fileName), fileName, "ThermalBaker");
             }
+        }
+    }
+
+    private static void MoveLegacyFile(string source, string destination, string fileName, string destinationName)
+    {
+        if (File.Exists(destination))
+            return;
+        try
+        {
+            File.Move(source, destination);
+            Log.Write($"Migrated baker output {fileName} to {destinationName}.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"Could not migrate baker output {fileName}: {ex.Message}");
         }
     }
 }

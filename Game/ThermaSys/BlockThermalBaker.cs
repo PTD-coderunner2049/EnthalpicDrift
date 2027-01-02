@@ -6,7 +6,7 @@ using SE2Core;
 namespace DeltaEnthalpy.Game.ThermaSys;
 
 /// <summary>Rebakes block thermal profiles whenever the material store changes (world load or config edit).</summary>
-internal static class BlockThermalProfileBake
+internal static class BlockThermalBaker
 {
     private static int _materialRevision;
 
@@ -18,8 +18,8 @@ internal static class BlockThermalProfileBake
 
         var config = SharedConfig.Current;
         var watch = Stopwatch.StartNew();
-        var profiles = config.Toggles.ThermalProfileBake
-            ? ThermalProfileBaker.Bake(RawBakerStore.All, config.Modifiers)
+        var profiles = config.Toggles.ThermalBaker
+            ? ThermalBaker.Bake(RawBakerStore.All, config.Modifiers)
             : new List<BlockThermalProfile>();
         BlockThermalProfileStore.Replace(profiles); // also clears the previous world's thermal profiles
         if (profiles.Count == 0)
@@ -31,8 +31,8 @@ internal static class BlockThermalProfileBake
             return;
         try
         {
-            string folder = BakerOutputPaths.GetFolder("ThermalProfileBaker");
-            ThermalProfileBaker.WriteCsv(folder, profiles);
+            string folder = BakerOutputPaths.GetFolder("ThermalBaker");
+            ThermalBaker.WriteCsv(folder, profiles);
             Log.Write($"Block thermal profiles written to {folder}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
