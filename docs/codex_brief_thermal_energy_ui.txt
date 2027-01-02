@@ -139,7 +139,7 @@ outer-versus-inner distinction clear.
 Discovery on 2027-01-01: the useful destination is a selected block's inner
 detail view under `Keen.Game2.Client.UI.TerminalScreen.ControlPanel.BlockDetails.Views`,
 not `ControlPanelRightScreen` itself. The probe was moved to
-`Game/Thervis/ThermalEnergyControlPanelProbe.cs` and now filters visual-tree
+`Game/ThermaVis/ThermalEnergyControlPanelProbe.cs` and now filters visual-tree
 callbacks to that detail-view namespace. It tries to add one plugin-owned
 placeholder card to the inner view root and removes it when the view detaches.
 This establishes the intended third UI location and its lifecycle only; the
@@ -185,7 +185,7 @@ Job 2 - Runtime UI research spike
   Harmony lifecycle hooks before committing to a production implementation.
 
 Job 3 - Clean Control Panel inner-view injection
-  Keep the temporary probe in `Game/Thervis` while verifying that the intended
+  Keep the temporary probe in `Game/ThermaVis` while verifying that the intended
   placeholder attaches inside the selected block's `BlockDetails.Views` view
   and detaches on selection change/panel close. The A/B/C/D labeled test
   identified FunctionalBlockDetailScreen (A), PowerableBlockDetailScreen (B),
@@ -215,7 +215,7 @@ Job 5 - Grinder target injection research
   when target/tool changes.
 
 Job 6 - Three-location clean integration
-  Refactor common attach/detach mechanics under `Game/Thervis`. Ensure exactly
+  Refactor common attach/detach mechanics under `Game/ThermaVis`. Ensure exactly
   one placeholder can appear in each of the three intended locations: selected
   block detail, welder target, grinder target. Test view recreation, selection
   and target changes, close/open, and absence from all unrelated screens.
@@ -245,13 +245,13 @@ Acceptance criteria
 Current status
 --------------
 Jobs 1 and 2 assembly research are complete. The display contract is implemented
-in Thersys and uses C_m (MJ) for the energy scale, T_l (K) for the threshold,
+in ThermaSys and uses C_m (MJ) for the energy scale, T_l (K) for the threshold,
 and the existing material E(T) lookup for current temperature. UI inspection
 identified private integration points in Game2.Client 4.1.1.97. Today’s
 screenshots and log established that the correct Control Panel destination is
 inside the selected block's inner detail view, one level deeper than
 `ControlPanelRightScreen`. The placeholder probe now lives under
-`Game/Thervis` and now labels Control Panel detail probes A/B/C/D and the
+`Game/ThermaVis` and now labels Control Panel detail probes A/B/C/D and the
 floating target probe HUD. The 2027-01-02 run showed the labels in the Control
 Panel and confirmed the A and C view classes; the user's intended roles are A
 for a heat bar near functional status and C for future wasted-heat information.
@@ -270,9 +270,8 @@ The log also recorded a detach error from the earlier wrapper-based approach;
 the current insertion approach leaves the Border child intact and removes the
 card from its parent StackPanel on detach. Styling and ThermalEnergy data
 binding follow after the mounts are reliable. Snapshot files now live at
-`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Watcher\ThermalWatcher\`;
-the tracker migrates per-world snapshots from the former `ThermalEnergy`
-folder when encountered.
+`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Tracers\ThermalTracer\*.jsonc` (one commented snapshot per world);
+legacy `.json` snapshots are read and migrated to the `.jsonc` sidecar on load.
 
 Latest visual direction and module split (2027-01-02)
 -----------------------------------------------------
@@ -284,13 +283,13 @@ from 0 K at left to T_l at right, profile-derived checkpoint markers, and a
 thermal status note appended beside the game's functional status.
 
 The HUD visual and injection are separate from Control Panel research:
-`Game/Thervis/ThermalEnergyHudVisual.cs` owns the visual/update contract and
+`Game/ThermaVis/ThermalEnergyHudVisual.cs` owns the visual/update contract and
 `ThermalEnergyHudInjection.cs` owns BlockIntegrityScreen lifecycle attachment.
 Reflection confirmed `BlockIntegrityScreenViewModel.Model.Blocks` holds the
 target block pairs. The injection reads the first pair, derives the exact same
-grid ID / AABB minimum / definition GUID key as `BlockThermalEnergyWatch`, then
+grid ID / AABB minimum / definition GUID key as `ThermalTracer`, then
 reads its `BlockThermalState` and `BlockThermalProfile`. It refreshes from the
-view model's `Update()` callback. The `ThermalAviationUI` feature now includes
+view model's `Update()` callback. The `ThermalAviator` feature now includes
 this fifth hook in addition to the four visual attach/detach hooks. Status text
 shows the formatted MJ and K values; the fill, checkpoint markers, and current
 temperature cue use `ThermalEnergyDisplayData`. Thermal flag rules are still
