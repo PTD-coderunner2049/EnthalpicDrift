@@ -1,15 +1,14 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using DeltaEnthalpy.ThermaSys.Shared;
 
 namespace DeltaEnthalpy.Game.ThermaVis;
 
-/// <summary>Thermal energy bar placed immediately below the native integrity bar.</summary>
-internal sealed class HeatGaugeVisualizer
+/// <summary>HUD thermal energy gauge styling.</summary>
+/// <remarks>HUD-only colors, frame, segment behavior, and threshold marker styling can be changed here.</remarks>
+internal sealed class HeatGaugeHUBVisualizer
 {
-    private readonly StackPanel _stack;
-    private readonly ProgressBar _integrityBar;
     private readonly Border _bar;
     private readonly Border _frame;
     private readonly Border _baseFill;
@@ -20,23 +19,14 @@ internal sealed class HeatGaugeVisualizer
     private EnthalpyThresholds? _thresholds;
     private double _energyFraction;
 
-    private HeatGaugeVisualizer(StackPanel stack, int integrityIndex, ProgressBar integrityBar, TextBlock? statusText)
+    private HeatGaugeHUBVisualizer(Border bar, TextBlock? statusNote)
     {
-        _stack = stack;
-        _integrityBar = integrityBar;
-        _bar = new Border
-        {
-            Height = Math.Max(2, integrityBar.Bounds.Height * 0.4),
-            Width = Math.Max(1, integrityBar.Bounds.Width),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(125, 160, 164)),
-            BorderThickness = new Thickness(1),
-            Background = new SolidColorBrush(Color.FromRgb(12, 18, 22)),
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Margin = integrityBar.Margin,
-            ClipToBounds = true,
-            IsHitTestVisible = false,
-        };
+        _bar = bar;
+        _bar.BorderThickness = new Thickness(1);
+        _bar.BorderBrush = new SolidColorBrush(Color.FromRgb(125, 160, 164));
+        _bar.Background = Brushes.Transparent;
+        _bar.ClipToBounds = true;
+        _bar.IsHitTestVisible = false;
         _frame = _bar;
         var segments = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
         _baseFill = new Border { Height = 6 };
@@ -47,41 +37,36 @@ internal sealed class HeatGaugeVisualizer
         segments.Children.Add(_meltdownFill);
         _bar.Child = segments;
         _bar.SizeChanged += (_, _) => UpdatePositions();
-        integrityBar.SizeChanged += (_, _) =>
-        {
-            _bar.Width = Math.Max(1, integrityBar.Bounds.Width);
-            _bar.Height = Math.Max(3, integrityBar.Bounds.Height * 0.4);
-            UpdatePositions();
-        };
-
-        // Insert as the next StackPanel row. Stretch alignment gives it the same
-        // available width as the native ProgressBar, without overlay offsets.
-        stack.Children.Insert(integrityIndex + 1, _bar);
-
-        if (statusText is not null)
-        {
-            int statusIndex = stack.Children.IndexOf(statusText);
-            _statusNote = new TextBlock
-            {
-                FontSize = statusText.FontSize,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                IsHitTestVisible = false,
-            };
-            var row = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 0 };
-            stack.Children.RemoveAt(statusIndex);
-            row.Children.Add(statusText);
-            row.Children.Add(_statusNote);
-            stack.Children.Insert(statusIndex, row);
-        }
+        _statusNote = statusNote;
     }
 
-    public static HeatGaugeVisualizer Attach(StackPanel stack, int integrityIndex, TextBlock? statusText)
+    private static HeatGaugeHUBVisualizer Create(Border bar, TextBlock? statusNote)
     {
-        var integrityBar = (ProgressBar)stack.Children[integrityIndex];
-        var result = new HeatGaugeVisualizer(stack, integrityIndex, integrityBar, statusText);
+        var result = new HeatGaugeHUBVisualizer(bar, statusNote);
         result.SetUnavailable();
         return result;
     }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, HeatGaugeHUBVisualizer> Attached = new();
+    private static readonly List<WeakReference<Control>> AttachedScreens = new();
+    public static HeatGaugeHUBVisualizer Attach(Control screen, Border bar, TextBlock? statusNote)
+    {
+        var visualizer = Create(bar, statusNote);
+        Attached.Add(screen, visualizer);
+        AttachedScreens.Add(new WeakReference<Control>(screen));
+        return visualizer;
+    }
+    public static bool TryGet(Control screen, out HeatGaugeHUBVisualizer visualizer) => Attached.TryGetValue(screen, out visualizer!);
+    public static IEnumerable<Control> Screens
+    {
+        get
+        {
+            for (int i = AttachedScreens.Count - 1; i >= 0; i--)
+                if (!AttachedScreens[i].TryGetTarget(out var screen)) AttachedScreens.RemoveAt(i);
+                else if (Attached.TryGetValue(screen, out _)) yield return screen;
+        }
+    }
+    public void Detach() { }
 
     public void Update(ThermalEnergyDisplayData data, BlockThermalProfile? profile, ThermalFlag flag, string? statusNote)
     {
@@ -189,4 +174,8 @@ internal sealed class HeatGaugeVisualizer
         ThermalFlag.Meltdown => Color.FromRgb(245, 35, 45),
         _ => Color.FromRgb(255, 205, 55),
     };
+
 }
+
+
+
