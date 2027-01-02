@@ -1,4 +1,4 @@
-﻿using DeltaEnthalpy.Thersys.Shared;
+﻿using DeltaEnthalpy.ThermaSys.Shared;
 using Keen.VRage.Core;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
@@ -71,7 +71,7 @@ public sealed class DeltaEnthalpyPlugin : IPlugin, IDisposable
             Log.Write($"Pump error: {ex.Message}");
         }
         Log.Flush();
-        Game.Thervis.ThermalAviatorLog.Flush();
+        Game.ThermaVis.ThermalAviatorLog.Flush();
     }
 
     public void Dispose()

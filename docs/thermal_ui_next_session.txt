@@ -14,4 +14,4 @@ Check in game:
 4. Check the Control Panel Î”h readout and retained resource-node C card.
 
 Latest tree log: docs/UI test results/DeltaEnthalpy_SimulationLog_20270102_005222_4256.log
-Control Panel: Game/Thervis/ThermalEnergyControlPanelInjection.cs
+Control Panel: Game/ThermaVis/ThermalEnergyControlPanelInjection.cs

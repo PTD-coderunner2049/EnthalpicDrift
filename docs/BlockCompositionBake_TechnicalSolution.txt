@@ -9,13 +9,13 @@ FLOW
 1. Trigger  Game/Hooks.cs runs the "Block composition bake" feature on the plugin tick. A new client
             session means a new world: bake once. (The client session exists when hosting and when
             joining.) If definitions are empty, retry about once a second, up to 30 times.
-2. Read     Game/Thersys/DefinitionReader.cs, from Singleton<DefinitionManager>:
+2. Read     Game/ThermaSys/DefinitionReader.cs, from Singleton<DefinitionManager>:
               CubeBlockDefinition.Items               components of each block
               ItemConverterDefinition.RecipeDefinitions  recipes that converters offer
               ItemDefinition.Type                     "Ore" = raw material
               ItemDefinition MassPerUnit (or Mass)    kg per unit
-            The result is copied into plain records (Thersys/Baker/RecipeData.cs).
-3. Expand   Thersys/Baker/RawRecipeBaker.cs replaces each component with its recipe inputs,
+            The result is copied into plain records (DeltaECore/ThermaSys/Baker/RecipeData.cs).
+3. Expand   DeltaECore/ThermaSys/Baker/RawRecipeBaker.cs replaces each component with its recipe inputs,
             recursively, until only ores remain. Results are cached per item.
 4. Store     BlockRawBaker.Compositions, an in-memory dictionary keyed by block definition GUID.
             Rebuilt each world load. No database.
@@ -35,7 +35,7 @@ RULES
 - Same-named blocks can be different size variants; use BlockId to tell them apart.
 
 VERIFICATION STATUS
-Done:     Thersys tests pass, including 5 new ones (run here on .NET 8; the project targets 9).
+Done:     ThermaSys tests pass, including 5 new ones (run here on .NET 8; the project targets 9).
           Game/ code compiles against hand-written stand-ins for the game types.
 Not done: compile against the real game DLLs, and any in-game run.
 Signature source: a public plugin built against game 4.1.1.97

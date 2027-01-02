@@ -1,4 +1,4 @@
-THERMAL ENERGY PER PLACED BLOCK
+﻿THERMAL ENERGY PER PLACED BLOCK
 ================================
 
 Goal
@@ -33,7 +33,7 @@ Persistence proposal
 Use a plugin-owned, per-world sidecar file, written atomically and keyed by the
 game's persistent world/save identity. Store one record per placed block with
 ThermalEnergy and enough identity data to match it after reload. Keep this
-persistence adapter in Game/Thersys and the data/store rules in Thersys so the
+persistence adapter in Game/ThermaSys and the data/store rules in ThermaSys so the
 logic remains testable without game assemblies.
 
 The installed SE2 build (4.1.1.97) exposes CubeGridComponent block enumeration,
@@ -56,30 +56,30 @@ remain to be verified in game; until then the matching key is provisional.
 
 Implementation plan
 -------------------
-Job 1 — Thermal value and state lifecycle
+Job 1 â€” Thermal value and state lifecycle
   Add InitialThermalEnergy to baked block profiles. Store ThermalEnergy on
   BlockThermalState. Use a plain-data BlockThermalStateStore with explicit
   initialized state, idempotent initialization, updates that preserve state,
   removal, and world reset. Add tests for these rules and profile rebakes.
 
-Job 2 — Persistence data format
+Job 2 â€” Persistence data format
   Add a plain-data world snapshot format and atomic read/write adapter. Validate
   malformed, partial, stale, and empty snapshots. Test round trips and ensure
   data for one world cannot be loaded as another world's data.
 
-Job 3 — Game block identity and world binding
+Job 3 â€” Game block identity and world binding
   Add the Game adapter that enumerates blocks, derives persistent block keys,
   finds the world/save identity, and reconciles loaded blocks with the snapshot.
   Confirm thread/session ownership and split/merge behavior in game before
   relying on the key. (Code is present; live verification remains.)
 
-Job 4 — Live tracking and persistence writes
+Job 4 â€” Live tracking and persistence writes
   Observe block add/remove and build-progress changes; initialize supported
   blocks once at the functional construction threshold; save changes and
   periodically checkpoint state. Keep low-integrity blocks tracked. Clear
   active state on world switch. (Code is present; live verification remains.)
 
-Job 5 — End-to-end validation
+Job 5 â€” End-to-end validation
   Verify all supported blocks in a loaded world have a state; save/reload
   preserves energy; destruction and replacement produce a fresh state; config
   rebake and SimBreaker toggles preserve values; unsupported blocks are skipped.

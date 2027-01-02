@@ -1,5 +1,5 @@
-﻿using DeltaEnthalpy.Game.Thersys;
-using DeltaEnthalpy.Game.Thervis;
+﻿using DeltaEnthalpy.Game.ThermaSys;
+using DeltaEnthalpy.Game.ThermaVis;
 using SE2Core;
 
 namespace DeltaEnthalpy.Game;
