@@ -5,7 +5,9 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using EnthalpicDrift.Game.Thersys;
 using EnthalpicDrift.Thersys.Shared;
+using Keen.Game2.Simulation.StreamedUI.Terminal.ControlPanel;
 using Keen.Game2.Simulation.WorldObjects.CubeBlocks;
+using SE2Core;
 using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -18,10 +20,8 @@ internal static class ThermalEnergyControlPanelInjection
     private const string DetailViewNamespace = "Keen.Game2.Client.UI.TerminalScreen.ControlPanel.BlockDetails.Views.";
     private static readonly Dictionary<Control, TextBlock> EnergyReadouts = new();
     private static readonly Dictionary<Control, Border> ResourceNodeCards = new();
+    private static readonly List<WeakReference<object>> KnownViewModels = new();
     private const BindingFlags ReflectionFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-    private static PropertyInfo? _modelProperty;
-    private static FieldInfo? _blocksField;
-    private static bool _modelAccessResolved;
 
     public static void AttachedPostfix(Visual __instance)
     {
@@ -37,20 +37,19 @@ internal static class ThermalEnergyControlPanelInjection
             {
                 if (!EnergyReadouts.ContainsKey(screen))
                 {
-                    var style = FindTextStyle(root);
                     var readout = new TextBlock
                     {
-                        FontSize = style?.FontSize ?? 14,
-                        FontWeight = style?.FontWeight ?? FontWeight.Normal,
-                        Foreground = style?.Foreground ?? Brushes.White,
+                        FontSize = 18,
+                        Foreground = Brushes.White,
                         TextWrapping = TextWrapping.NoWrap,
                         IsHitTestVisible = false,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        VerticalAlignment = VerticalAlignment.Bottom,
-                        Margin = new Thickness(12),
+                        IsVisible = false,
                     };
-                    if (style is not null)
-                        readout.FontFamily = style.FontFamily;
+                    readout.Loaded += (_, _) =>
+                    {
+                        ApplyTextStyle(readout);
+                        readout.IsVisible = true;
+                    };
                     root.Children.Add(readout);
                     EnergyReadouts.Add(screen, readout);
                 }
@@ -98,41 +97,189 @@ internal static class ThermalEnergyControlPanelInjection
         }
     }
 
-    private static void Refresh(Control screen)
+    /// <summary>Refreshes detail views from the Control Panel's actual selection view model.</summary>
+    public static void ControlPanelUpdatedPostfix(object __instance)
+    {
+        try
+        {
+            RegisterViewModel(__instance);
+            foreach (var screen in EnergyReadouts.Keys.ToArray())
+            {
+                if (OwnsDetailView(__instance, screen))
+                    Refresh(screen, __instance);
+            }
+        }
+        catch (Exception ex)
+        {
+            ThermalAviationUiLog.Write($"Thermal Control Panel view-model refresh failed: {ex}");
+        }
+    }
+
+    private static void Refresh(Control screen, object? ownerViewModel = null)
     {
         if (!EnergyReadouts.TryGetValue(screen, out var readout))
             return;
-        if (screen.DataContext is not { } viewModel || !TryGetFirstTargetBlock(viewModel, out var block)
-            || !BlockThermalEnergyWatch.TryGetBlockKey(block, out string key))
+        ownerViewModel ??= FindViewModel(screen);
+        // XAML resource styles can resolve after OnAttachedToVisualTree. Read
+        // the live style on refresh so the added line keeps the detail font.
+        ApplyTextStyle(readout);
+
+        if (!TryGetSelectedBlock(screen, ownerViewModel, out var block, out string source))
         {
             readout.Text = "Δh : unavailable";
+            LogBinding(screen, $"selected Control Panel block unavailable; {source}", $"unavailable:{source}");
             return;
         }
 
+        if (!BlockThermalEnergyWatch.TryGetBlockKey(block, out string key))
+        {
+            readout.Text = "Δh : unavailable";
+            LogBinding(screen, "selected block has no grid identity", "grid-unavailable");
+            return;
+        }
         if (!BlockThermalProfileStore.TryGet(block.Definition.Guid.ToString(), out var profile)
             || !BlockThermalStateStore.TryGet(key, out var state))
         {
             readout.Text = "Δh : unavailable";
+            LogBinding(screen, $"selected block {key} has no thermal profile/state", $"state-unavailable:{key}");
             return;
         }
 
         var display = ThermalEnergyDisplayData.Create(state, profile);
         readout.Text = display.IsAvailable
-            ? $"Δh : {display.FormatEnergy()} ({display.FormatTemperature()})"
-            : "Δh : unavailable";
+            ? $"ΔH: {display.FormatEnergy()}\nTemperature: {display.FormatTemperature()}"
+            : "ΔH: unavailable\nTemperature: unavailable";
+        LogBinding(screen,
+            display.IsAvailable ? $"selected block {key}; {display.FormatEnergy()}; {display.FormatTemperature()}"
+                : $"selected block {key}; thermal display data unavailable",
+            display.IsAvailable ? $"available:{key}" : $"invalid:{key}");
+    }
+
+    private static bool TryGetSelectedBlock(Control screen, object? ownerViewModel, out CubeBlockComponent block, out string source)
+    {
+        if (ownerViewModel is not null && TryGetSelectedBlock(ownerViewModel, out block, out source))
+            return true;
+
+        if (screen.DataContext is { } detailModel && TryGetFirstTargetBlock(detailModel, out block))
+        {
+            source = $"{detailModel.GetType().Name}.Model.Blocks";
+            return true;
+        }
+
+        for (Control? current = screen; current is not null; current = current.GetVisualParent() as Control)
+        {
+            if (current.DataContext is not { } dataContext)
+                continue;
+
+            if (TryGetSelectedBlock(dataContext, out block, out source))
+                return true;
+        }
+
+        block = null!;
+        source = "no owning ControlPanelViewModel found in visual ancestors";
+        return false;
+    }
+
+    private static void RegisterViewModel(object viewModel)
+    {
+        for (int i = KnownViewModels.Count - 1; i >= 0; i--)
+        {
+            if (!KnownViewModels[i].TryGetTarget(out var existing))
+                KnownViewModels.RemoveAt(i);
+            else if (ReferenceEquals(existing, viewModel))
+                return;
+        }
+        KnownViewModels.Add(new WeakReference<object>(viewModel));
+    }
+
+    private static object? FindViewModel(Control screen)
+    {
+        for (int i = KnownViewModels.Count - 1; i >= 0; i--)
+        {
+            if (!KnownViewModels[i].TryGetTarget(out var viewModel))
+            {
+                KnownViewModels.RemoveAt(i);
+                continue;
+            }
+            if (OwnsDetailView(viewModel, screen))
+                return viewModel;
+        }
+        return null;
+    }
+
+    private static bool OwnsDetailView(object viewModel, Control screen)
+    {
+        return ReadMember(viewModel, "DetailModels") is IEnumerable models
+            && models.Cast<object?>().Any(model => ReferenceEquals(model, screen.DataContext));
+    }
+
+    private static bool TryGetSelectedBlock(object viewModel, out CubeBlockComponent block, out string source)
+    {
+        if (TryGetFirstTargetBlock(viewModel, out block))
+        {
+            source = $"{viewModel.GetType().Name}.Model.Blocks";
+            return true;
+        }
+
+        if (ReadMember(viewModel, "BlockTerminalSelection") is IEnumerable items)
+        {
+            foreach (object? item in items)
+            {
+                object? model = ReadMember(item, "Model") ?? item;
+                object? entity = ReadMember(model, "Entity") ?? ReadMember(item, "Entity");
+                if (TryGetCubeBlock(entity, out block))
+                {
+                    source = $"{viewModel.GetType().Name}.BlockTerminalSelection";
+                    return true;
+                }
+
+                object? entityId = ReadMember(model, "EntityId");
+                if (ReadMember(entityId, "EntityGuid") is Guid entityGuid
+                    && TryGetServerSelectedBlock(entityGuid, out block))
+                {
+                    source = $"{viewModel.GetType().Name}.BlockTerminalSelection via server model";
+                    return true;
+                }
+            }
+            source = $"{viewModel.GetType().Name}.BlockTerminalSelection has no matching live server entity";
+            block = null!;
+            return false;
+        }
+
+        source = $"{viewModel.GetType().Name} has no block selection";
+        block = null!;
+        return false;
+    }
+
+    private static bool TryGetServerSelectedBlock(Guid entityGuid, out CubeBlockComponent block)
+    {
+        var session = Sessions.Server;
+        var controlPanel = session?.SessionComponents.TryGet<StreamedControlPanelSessionComponent>();
+        if (controlPanel is not null && ReadMember(controlPanel, "_blockModels") is IEnumerable lists)
+        {
+            foreach (object? pair in lists)
+            {
+                object? models = ReadMember(pair, "Value");
+                if (models is not IEnumerable serverModels)
+                    continue;
+                foreach (object? modelPair in serverModels)
+                {
+                    object? model = ReadMember(modelPair, "Value");
+                    object? id = ReadMember(model, "EntityId");
+                    if (ReadMember(id, "EntityGuid") is Guid candidate && candidate == entityGuid
+                        && TryGetCubeBlock(ReadMember(model, "Entity"), out block))
+                        return true;
+                }
+            }
+        }
+        block = null!;
+        return false;
     }
 
     private static bool TryGetFirstTargetBlock(object viewModel, out CubeBlockComponent block)
     {
-        if (!_modelAccessResolved)
-        {
-            _modelProperty = viewModel.GetType().GetProperty("Model", ReflectionFlags);
-            _blocksField = _modelProperty?.PropertyType.GetField("Blocks", ReflectionFlags);
-            _modelAccessResolved = true;
-        }
-
-        object? model = _modelProperty?.GetValue(viewModel);
-        if (model is not null && _blocksField?.GetValue(model) is IEnumerable blockPairs)
+        object? model = ReadMember(viewModel, "Model");
+        if (model is not null && ReadMember(model, "Blocks") is IEnumerable blockPairs)
         {
             foreach (object? pair in blockPairs)
             {
@@ -148,6 +295,52 @@ internal static class ThermalEnergyControlPanelInjection
         return false;
     }
 
+    private static bool TryGetCubeBlock(object? entity, out CubeBlockComponent block)
+    {
+        if (entity is CubeBlockComponent directBlock)
+        {
+            block = directBlock;
+            return true;
+        }
+        if (entity is not null)
+        {
+            MethodInfo? tryGet = entity.GetType().GetMethods(ReflectionFlags)
+                .FirstOrDefault(method => method.Name == "TryGet" && method.IsGenericMethodDefinition
+                    && method.GetParameters().All(parameter => parameter.IsOptional));
+            if (tryGet is not null)
+            {
+                object?[] arguments = tryGet.GetParameters()
+                    .Select(parameter => parameter.HasDefaultValue ? parameter.DefaultValue : Activator.CreateInstance(parameter.ParameterType))
+                    .ToArray();
+                if (tryGet.MakeGenericMethod(typeof(CubeBlockComponent)).Invoke(entity, arguments) is CubeBlockComponent found)
+                {
+                    block = found;
+                    return true;
+                }
+            }
+        }
+        block = null!;
+        return false;
+    }
+
+    private static object? ReadMember(object? instance, string name)
+    {
+        if (instance is null)
+            return null;
+        Type type = instance.GetType();
+        return type.GetProperty(name, ReflectionFlags)?.GetValue(instance)
+            ?? type.GetField(name, ReflectionFlags)?.GetValue(instance);
+    }
+
+    private static void LogBinding(Control screen, string message, string signature)
+    {
+        var diagnostics = Diagnostics.GetValue(screen, static _ => new BindingDiagnostics());
+        if (string.Equals(diagnostics.LastSignature, signature, StringComparison.Ordinal))
+            return;
+        diagnostics.LastSignature = signature;
+        ThermalAviationUiLog.Write($"Thermal Control Panel binding [{RuntimeHelpers.GetHashCode(screen)}]: {message}.");
+    }
+
     private static TextBlock? FindTextStyle(Control root)
     {
         if (root is TextBlock text)
@@ -161,6 +354,23 @@ internal static class ThermalEnergyControlPanelInjection
         else if (root is Decorator { Child: { } child })
             return FindTextStyle(child);
         return null;
+    }
+
+    private static void ApplyTextStyle(TextBlock readout)
+    {
+        if (readout.Parent is not Control parent || FindTextStyle(parent) is not { } style)
+            return;
+        readout.FontFamily = style.FontFamily;
+        readout.FontSize = style.FontSize;
+        readout.FontWeight = style.FontWeight;
+        readout.Foreground = style.Foreground ?? Brushes.White;
+    }
+
+    private static readonly ConditionalWeakTable<Control, BindingDiagnostics> Diagnostics = new();
+
+    private sealed class BindingDiagnostics
+    {
+        public string? LastSignature { get; set; }
     }
 
     private static bool TryGetRoot(Control screen, out Panel root)

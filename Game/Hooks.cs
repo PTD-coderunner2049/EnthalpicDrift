@@ -47,6 +47,19 @@ internal static class Hooks
             {
                 ThermalAviationUiLog.Write("Thermal HUD target binding hook unavailable: BlockIntegrityScreenViewModel type not found.");
             }
+            Type? controlPanelViewModel = Type.GetType(
+                "Keen.Game2.Client.UI.TerminalScreen.ControlPanel.ControlPanelViewModel, Game2.Client",
+                throwOnError: false);
+            if (controlPanelViewModel is not null)
+            {
+                f.Postfix(controlPanelViewModel,
+                    "UpdateBlockDetailsInfo", typeof(ThermalEnergyControlPanelInjection), nameof(ThermalEnergyControlPanelInjection.ControlPanelUpdatedPostfix),
+                    allOverloads: true);
+            }
+            else
+            {
+                ThermalAviationUiLog.Write("Thermal Control Panel binding hook unavailable: ControlPanelViewModel type not found.");
+            }
         });
     }
 
