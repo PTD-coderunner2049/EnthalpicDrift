@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using EnthalpicDrift.Thersys.Shared;
@@ -6,11 +6,12 @@ using EnthalpicDrift.Thersys.Shared;
 namespace EnthalpicDrift.Game.Thervis;
 
 /// <summary>Thermal energy bar placed immediately below the native integrity bar.</summary>
-internal sealed class ThermalEnergyHudVisual
+internal sealed class HeatGaugeVisual
 {
     private readonly StackPanel _stack;
     private readonly ProgressBar _integrityBar;
     private readonly Border _bar;
+    private readonly Border _frame;
     private readonly Border _baseFill;
     private readonly Border _overheatFill;
     private readonly Border _meltdownFill;
@@ -19,13 +20,13 @@ internal sealed class ThermalEnergyHudVisual
     private EnthalpyThresholds? _thresholds;
     private double _energyFraction;
 
-    private ThermalEnergyHudVisual(StackPanel stack, int integrityIndex, ProgressBar integrityBar, TextBlock? statusText)
+    private HeatGaugeVisual(StackPanel stack, int integrityIndex, ProgressBar integrityBar, TextBlock? statusText)
     {
         _stack = stack;
         _integrityBar = integrityBar;
         _bar = new Border
         {
-            Height = Math.Max(2, integrityBar.Bounds.Height * 0.5),
+            Height = Math.Max(2, integrityBar.Bounds.Height * 0.4),
             Width = Math.Max(1, integrityBar.Bounds.Width),
             BorderBrush = new SolidColorBrush(Color.FromRgb(125, 160, 164)),
             BorderThickness = new Thickness(1),
@@ -36,6 +37,7 @@ internal sealed class ThermalEnergyHudVisual
             ClipToBounds = true,
             IsHitTestVisible = false,
         };
+        _frame = _bar;
         var segments = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
         _baseFill = new Border { Height = 6 };
         _overheatFill = new Border { Height = 6 };
@@ -48,7 +50,7 @@ internal sealed class ThermalEnergyHudVisual
         integrityBar.SizeChanged += (_, _) =>
         {
             _bar.Width = Math.Max(1, integrityBar.Bounds.Width);
-            _bar.Height = Math.Max(4, integrityBar.Bounds.Height * 0.5);
+            _bar.Height = Math.Max(3, integrityBar.Bounds.Height * 0.4);
             UpdatePositions();
         };
 
@@ -73,10 +75,10 @@ internal sealed class ThermalEnergyHudVisual
         }
     }
 
-    public static ThermalEnergyHudVisual Attach(StackPanel stack, int integrityIndex, TextBlock? statusText)
+    public static HeatGaugeVisual Attach(StackPanel stack, int integrityIndex, TextBlock? statusText)
     {
         var integrityBar = (ProgressBar)stack.Children[integrityIndex];
-        var result = new ThermalEnergyHudVisual(stack, integrityIndex, integrityBar, statusText);
+        var result = new HeatGaugeVisual(stack, integrityIndex, integrityBar, statusText);
         result.SetUnavailable();
         return result;
     }
@@ -94,12 +96,25 @@ internal sealed class ThermalEnergyHudVisual
             : FlagColor(flag);
         bool pastCs = _thresholds is { } t1 && energy >= t1.C_s;
         bool pastCm = _thresholds is { } t2 && energy >= t2.C_m;
-        _baseFill.Background = new SolidColorBrush(pastCm ? FlagColor(ThermalFlag.Meltdown) : normalColor);
-        _overheatFill.Background = new SolidColorBrush(pastCm ? FlagColor(ThermalFlag.Meltdown) : Color.FromRgb(245, 125, 35));
-        _meltdownFill.Background = new SolidColorBrush(FlagColor(ThermalFlag.Meltdown));
-        _baseFill.IsVisible = data.IsAvailable;
-        _overheatFill.IsVisible = data.IsAvailable && pastCs;
-        _meltdownFill.IsVisible = data.IsAvailable && pastCm;
+        bool meltdown = flag == ThermalFlag.Meltdown;
+        bool deepfreeze = flag == ThermalFlag.Deepfreeze;
+        Color meltdownColor = FlagColor(ThermalFlag.Meltdown);
+        Color overheatColor = Color.FromRgb(255, 205, 55);
+        _frame.BorderBrush = new SolidColorBrush(deepfreeze ? FlagColor(ThermalFlag.Deepfreeze) : meltdown ? meltdownColor : Color.FromRgb(125, 160, 164));
+        _baseFill.Background = new SolidColorBrush(deepfreeze ? FlagColor(ThermalFlag.Deepfreeze) : meltdown ? meltdownColor : normalColor);
+        _overheatFill.Background = new SolidColorBrush(deepfreeze ? FlagColor(ThermalFlag.Deepfreeze) : meltdown ? meltdownColor : overheatColor);
+        _meltdownFill.Background = new SolidColorBrush(deepfreeze ? FlagColor(ThermalFlag.Deepfreeze) : meltdownColor);
+        if (deepfreeze)
+        {
+            _baseFill.IsVisible = _overheatFill.IsVisible = _meltdownFill.IsVisible = data.IsAvailable;
+            _energyFraction = data.IsAvailable ? 1 : 0;
+        }
+        else
+        {
+            _baseFill.IsVisible = data.IsAvailable;
+            _overheatFill.IsVisible = data.IsAvailable && pastCs;
+            _meltdownFill.IsVisible = data.IsAvailable && pastCm;
+        }
         SetMarkers(_thresholds, profile is not null);
         if (_statusNote is not null)
         {

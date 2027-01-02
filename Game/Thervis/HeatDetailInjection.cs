@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -15,11 +15,10 @@ using System.Runtime.CompilerServices;
 namespace EnthalpicDrift.Game.Thervis;
 
 /// <summary>Adds the selected block's thermal energy to its Control Panel details.</summary>
-internal static class ThermalEnergyControlPanelInjection
+internal static class HeatDetailInjection
 {
     private const string DetailViewNamespace = "Keen.Game2.Client.UI.TerminalScreen.ControlPanel.BlockDetails.Views.";
     private static readonly Dictionary<Control, TextBlock> EnergyReadouts = new();
-    private static readonly Dictionary<Control, Border> ResourceNodeCards = new();
     private static readonly List<WeakReference<object>> KnownViewModels = new();
     private const BindingFlags ReflectionFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -55,13 +54,6 @@ internal static class ThermalEnergyControlPanelInjection
                 }
                 Refresh(screen);
             }
-            else if (string.Equals(shortName, "ResourceNodeBlockDetailScreen", StringComparison.Ordinal)
-                && !ResourceNodeCards.ContainsKey(screen))
-            {
-                var card = CreateResourceNodeCard();
-                root.Children.Add(card);
-                ResourceNodeCards.Add(screen, card);
-            }
         }
         catch (Exception ex)
         {
@@ -78,8 +70,6 @@ internal static class ThermalEnergyControlPanelInjection
 
             if (EnergyReadouts.Remove(screen, out var readout) && readout.Parent is Panel readoutParent)
                 readoutParent.Children.Remove(readout);
-            if (ResourceNodeCards.Remove(screen, out var card) && card.Parent is Panel cardParent)
-                cardParent.Children.Remove(card);
         }
         catch (Exception ex)
         {
@@ -126,29 +116,38 @@ internal static class ThermalEnergyControlPanelInjection
 
         if (!TryGetSelectedBlock(screen, ownerViewModel, out var block, out string source))
         {
-            readout.Text = "Δh : unavailable";
+            readout.Text = "ΔH: unavailable\nUnavailable";
             LogBinding(screen, $"selected Control Panel block unavailable; {source}", $"unavailable:{source}");
             return;
         }
 
         if (!BlockThermalEnergyWatch.TryGetBlockKey(block, out string key))
         {
-            readout.Text = "Δh : unavailable";
+            readout.Text = "ΔH: unavailable\nUnavailable";
             LogBinding(screen, "selected block has no grid identity", "grid-unavailable");
             return;
         }
         if (!BlockThermalProfileStore.TryGet(block.Definition.Guid.ToString(), out var profile)
             || !BlockThermalStateStore.TryGet(key, out var state))
         {
-            readout.Text = "Δh : unavailable";
+            readout.Text = "ΔH: unavailable\nUnavailable";
             LogBinding(screen, $"selected block {key} has no thermal profile/state", $"state-unavailable:{key}");
             return;
         }
 
         var display = ThermalEnergyDisplayData.Create(state, profile);
+        ThermalFlag flag = HeatGaugeInjection.ResolveFlag(state.ThermalEnergy, profile.Thresholds, state.Flag);
+        string status = flag switch
+        {
+            ThermalFlag.Deepfreeze => "Deepfreeze",
+            ThermalFlag.Frozen => "Frozen",
+            ThermalFlag.Overheated => "Overheated",
+            ThermalFlag.Meltdown => "Meltdown",
+            _ => "Norminal",
+        };
         readout.Text = display.IsAvailable
-            ? $"ΔH: {display.FormatEnergy()}\nTemperature: {display.FormatTemperature()}"
-            : "ΔH: unavailable\nTemperature: unavailable";
+            ? $"{status}: {display.FormatTemperature()}\nΔH: {display.FormatEnergy()}"
+            : $"{status}: Temperature unavailable\nΔH: unavailable";
         LogBinding(screen,
             display.IsAvailable ? $"selected block {key}; {display.FormatEnergy()}; {display.FormatTemperature()}"
                 : $"selected block {key}; thermal display data unavailable",
@@ -384,28 +383,4 @@ internal static class ThermalEnergyControlPanelInjection
         return false;
     }
 
-    // Keep the existing C research card intact while the A/B/D prototype cards are retired.
-    private static Border CreateResourceNodeCard() => new()
-    {
-        Child = new StackPanel
-        {
-            Spacing = 2,
-            Children =
-            {
-                new TextBlock { Text = "PROBE C", Foreground = Brushes.White, FontSize = 16, FontWeight = FontWeight.Bold },
-                new TextBlock { Text = "ResourceNodeBlockDetailScreen", Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap, FontSize = 11 },
-            },
-        },
-        Background = new SolidColorBrush(Color.FromArgb(245, 25, 35, 45)),
-        BorderBrush = new SolidColorBrush(Color.FromRgb(180, 105, 25)),
-        BorderThickness = new Thickness(2),
-        CornerRadius = new CornerRadius(3),
-        Padding = new Thickness(9, 6),
-        Margin = new Thickness(12, 12, 12, 128),
-        HorizontalAlignment = HorizontalAlignment.Right,
-        VerticalAlignment = VerticalAlignment.Bottom,
-        MaxWidth = 250,
-        IsHitTestVisible = false,
-        ZIndex = 1000,
-    };
 }
