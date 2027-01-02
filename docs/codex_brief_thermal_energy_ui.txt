@@ -270,7 +270,7 @@ The log also recorded a detach error from the earlier wrapper-based approach;
 the current insertion approach leaves the Border child intact and removes the
 card from its parent StackPanel on detach. Styling and ThermalEnergy data
 binding follow after the mounts are reliable. Snapshot files now live at
-`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Trackers\ThermalTracer\`;
+`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Tracers\ThermalTracer\`;
 snapshots from earlier folder layouts are not migrated.
 
 Latest visual direction and module split (2027-01-02)

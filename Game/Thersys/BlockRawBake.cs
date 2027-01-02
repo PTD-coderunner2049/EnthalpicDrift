@@ -56,8 +56,8 @@ internal static class BlockRawBake
         }
         _done = true;
 
-        string fingerprint = RawBakeCache.Fingerprint(blocks, items, recipes);
-        var result = toggles.UseBakeCache ? RawBakeCache.TryRead(fingerprint) : null;
+        string fingerprint = RawBakerCache.Fingerprint(blocks, items, recipes);
+        var result = toggles.UseBakeCache ? RawBakerCache.TryRead(fingerprint) : null;
         if (result != null)
         {
             Compositions = result.Compositions.ToDictionary(p => p.BlockId);
@@ -69,7 +69,7 @@ internal static class BlockRawBake
 
         result = RawRecipeBaker.Bake(blocks, items, recipes);
         Compositions = result.Compositions.ToDictionary(p => p.BlockId);
-        RawBakeCache.Write(fingerprint, result);
+        RawBakerCache.Write(fingerprint, result);
         Publish(result);
 
         WriteReview(BakerOutputPaths.GetFolder("RawBaker"), result, blocks.Count, recipes.Count,

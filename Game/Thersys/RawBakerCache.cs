@@ -7,7 +7,7 @@ using SE2Core;
 namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Persistent cache for the result of the raw-material bake.</summary>
-internal static class RawBakeCache
+internal static class RawBakerCache
 {
     // Raise this whenever RawRecipeBaker or BakeResult changes, so old cache files are ignored.
     private const int BakerVersion = 1;
@@ -62,5 +62,5 @@ internal static class RawBakeCache
 
     private static string Folder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "SpaceEngineers2", Log.Short, "Cache", "RawBake");
+        "SpaceEngineers2", Log.Short, "Caches", "RawBaker");
 }

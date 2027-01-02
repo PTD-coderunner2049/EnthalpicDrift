@@ -109,7 +109,7 @@ internal static class ThermalTracer
         _worldId = worldId;
         string logRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SpaceEngineers2", Log.Short);
-        string root = Path.Combine(logRoot, "Trackers", "ThermalTracer");
+        string root = Path.Combine(logRoot, "Traccers", "ThermalTracer");
         Directory.CreateDirectory(root);
         _path = Path.Combine(root, worldId.ToString("N") + ".json");
     }

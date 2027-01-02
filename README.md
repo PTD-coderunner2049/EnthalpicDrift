@@ -40,7 +40,7 @@ It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of 
 
 **Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
 
-**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\DeltaEnthalpy\Baker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\DeltaEnthalpy\Cache\RawBake\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
+**Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Bakers\RawBaker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Caches\RawBaker\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
 
 ## Code rules
 
