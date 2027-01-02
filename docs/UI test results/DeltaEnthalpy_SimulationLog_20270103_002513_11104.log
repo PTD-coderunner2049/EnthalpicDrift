@@ -1,0 +1,22 @@
+00:25:13.472 [DeltaEnthalpy_SimulationLog] âŸ¬DeltaEnthalpyâŸ­ by St. Milan #ilovemilord.op@gmail.com
+         --- ProtoDevon Consortium ---
+  Plugin loaded; waiting for the game engine.
+00:25:15.785 [DeltaEnthalpy_SimulationLog] Reference check: checked 44 game types and 46 game members, 0 changed (0 not checkable standalone)
+00:25:16.426 [DeltaEnthalpy_SimulationLog] game 4.1.1.97
+00:25:16.426 [DeltaEnthalpy_SimulationLog] Feature "RawBaker": ON (0 hooks)
+00:25:16.426 [DeltaEnthalpy_SimulationLog] Feature "ThermalBaker": ON (0 hooks)
+00:25:16.426 [DeltaEnthalpy_SimulationLog] Feature "ThermalTracer": ON (0 hooks)
+00:25:16.426 [DeltaEnthalpy_SimulationLog] Feature "ThermalAviator": ON (6 hooks)
+00:25:16.457 [DeltaEnthalpy_SimulationLog] config.jsonc loaded.
+00:25:16.463 [DeltaEnthalpy_SimulationLog] PROTOTYPE ACTIVE: game-thread tick is running.
+00:26:56.257 [DeltaEnthalpy_SimulationLog] Client session attached.
+00:26:56.257 [DeltaEnthalpy_SimulationLog] Server session attached.
+00:26:56.336 [DeltaEnthalpy_SimulationLog] RawBaker store: 364 of 364 baked blocks usable.
+00:26:56.336 [DeltaEnthalpy_SimulationLog] Loaded 364 block compositions from cache.
+00:26:56.339 [DeltaEnthalpy_SimulationLog] Block compositions: 364 of 364 loaded from cache from 66 recipes in 78 ms.
+00:26:56.345 [DeltaEnthalpy_SimulationLog] Block compositions written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Bakers\RawBaker
+00:26:56.382 [DeltaEnthalpy_SimulationLog] Block thermal profiles: 364 baked in 36 ms (X = 0.35, O = 0.8).
+00:26:56.389 [DeltaEnthalpy_SimulationLog] Block thermal profiles written to C:\Users\ACER\AppData\Roaming\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Bakers\ThermalBaker
+00:26:56.460 [DeltaEnthalpy_SimulationLog] Restored 18921 thermal-energy values for world 6a938337-638a-4a04-98cf-28ec99362141.
+00:29:06.067 [DeltaEnthalpy_SimulationLog] Client session gone.
+00:29:06.067 [DeltaEnthalpy_SimulationLog] No server session (menu, or joined someone else's game).

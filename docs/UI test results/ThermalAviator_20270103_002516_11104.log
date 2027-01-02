@@ -1,0 +1,45 @@
+00:27:08.919 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:08.919 [ThermalAviator] Thermal HUD: attached overlay to BlockIntegrityScreen 49842656.
+00:27:09.943 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:15.243 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:15.533 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:15.921 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:16.201 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:16.812 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:16.837 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:17.527 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:17.681 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:17.865 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:22.530 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:27:22.537 [ThermalAviator] Thermal Control Panel binding [33264105]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:27:25.375 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:27:25.375 [ThermalAviator] Thermal Control Panel binding [24546707]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:27:27.698 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:28.204 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:28.229 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:28.458 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:28.855 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:29.039 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:29.157 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-39,-17,51/1ec2a410-7084-40c4-9172-629aa0f626de; 72.87 MJ / 1251.553 MJ; 293.2 K.
+00:27:30.502 [ThermalAviator] Thermal HUD binding [49842656]: target void.
+00:27:31.434 [ThermalAviator] Thermal HUD binding [49842656]: target 7320/-40,-16,53/666748b1-c2d6-4dce-88da-a055204f7080; 3.47 MJ / 59.598 MJ; 293.2 K.
+00:27:34.081 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:27:34.081 [ThermalAviator] Thermal Control Panel binding [46254504]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:27:37.704 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:27:37.704 [ThermalAviator] Thermal Control Panel binding [59766570]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:27:47.586 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:27:47.587 [ThermalAviator] Thermal Control Panel binding [3916487]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:28:19.816 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:19.816 [ThermalAviator] Thermal Control Panel binding [45791597]: selected block 7320/-54,-17,-65/5b8af618-cb27-4501-9ee1-d52912f8dc79; 162.209 MJ / 2773.255 MJ; 293.2 K.
+00:28:20.497 [ThermalAviator] Thermal Control Panel binding [45791597]: selected block 7320/-64,-17,-65/5b8af618-cb27-4501-9ee1-d52912f8dc79; 162.209 MJ / 2773.255 MJ; 293.2 K.
+00:28:20.515 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:20.515 [ThermalAviator] Thermal Control Panel binding [42317630]: selected block 7320/-64,-17,-65/5b8af618-cb27-4501-9ee1-d52912f8dc79; 162.209 MJ / 2773.255 MJ; 293.2 K.
+00:28:21.016 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:21.016 [ThermalAviator] Thermal Control Panel binding [40977244]: selected block 7320/-54,-7,-65/5b8af618-cb27-4501-9ee1-d52912f8dc79; 162.209 MJ / 2773.255 MJ; 293.2 K.
+00:28:21.532 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:21.532 [ThermalAviator] Thermal Control Panel binding [31862770]: selected block 7320/-74,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:28:22.211 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:22.212 [ThermalAviator] Thermal Control Panel binding [6485343]: selected block 7320/-52,-18,-17/b233adfb-7daa-493b-bdb6-b32b2011a271; 22.23 MJ / 470.369 MJ; 293.2 K.
+00:28:22.968 [ThermalAviator] Thermal Control Panel: detail gauge ProgressBar was not found; injected readout only.
+00:28:22.968 [ThermalAviator] Thermal Control Panel binding [27839544]: selected block 7320/-34,-16,1/a2eb43c3-c8c2-4179-b234-0870022b8c01; 144.67 MJ / 2425.256 MJ; 293.2 K.
+00:29:04.402 [ThermalAviator] Thermal HUD: BlockIntegrityScreen 49842656 detached; overlay reset for reuse.

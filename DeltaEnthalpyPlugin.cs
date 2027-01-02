@@ -22,9 +22,9 @@ public sealed class DeltaEnthalpyPlugin : IPlugin, IDisposable
     {
         Log.Init("DeltaEnthalpy_SimulationLog");
         Log.Write(
-        "âŸ¬DeltaEnthalpyâŸ­ by St. Milan #ilovemilord.op@gmail.com\n" +
+        "DeltaEnthalpy by St. Milan #ilovemilord.op@gmail.com\n" +
         "         --- ProtoDevon Consortium ---\n" +
-        "  Plugin loaded; waiting for the game engine."
+        "  Plugin loaded; waiting for the game engine..."
         );
         _timer = new Timer(_ => Pump(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(1));
     }
@@ -60,7 +60,7 @@ public sealed class DeltaEnthalpyPlugin : IPlugin, IDisposable
                         if (!_reportedActive)
                         {
                             _reportedActive = true;
-                            Log.Write("PROTOTYPE ACTIVE: game-thread tick is running.");
+                            Log.Write("PROTOTYPE ONLINE: game-thread tick is running.");
                         }
                     });
                 }
