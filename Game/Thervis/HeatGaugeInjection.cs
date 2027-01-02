@@ -35,14 +35,14 @@ internal static class HeatGaugeInjection
             {
                 RegisterViewModel(screen);
                 existingVisual.SetUnavailable();
-                ThermalAviationUiLog.Write($"Thermal HUD: reused overlay for BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)}.");
+                ThermalAviatorLog.Write($"Thermal HUD: reused overlay for BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)}.");
                 Refresh(screen, screen.DataContext);
                 return;
             }
 
             if (!TryFindIntegrityStack(root, out var stack, out int barIndex))
             {
-                ThermalAviationUiLog.Write($"Thermal HUD: no integrity ProgressBar found for screen {RuntimeHelpers.GetHashCode(screen)}.");
+                ThermalAviatorLog.Write($"Thermal HUD: no integrity ProgressBar found for screen {RuntimeHelpers.GetHashCode(screen)}.");
                 return;
             }
 
@@ -52,11 +52,11 @@ internal static class HeatGaugeInjection
             Attached.Add(screen, visual);
             RegisterViewModel(screen);
             Refresh(screen, screen.DataContext);
-            ThermalAviationUiLog.Write($"Thermal HUD: attached overlay to BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)}.");
+            ThermalAviatorLog.Write($"Thermal HUD: attached overlay to BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)}.");
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal HUD attach failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal HUD attach failed: {ex}");
         }
     }
 
@@ -70,7 +70,7 @@ internal static class HeatGaugeInjection
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal HUD target refresh failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal HUD target refresh failed: {ex}");
         }
     }
 
@@ -84,12 +84,12 @@ internal static class HeatGaugeInjection
                 // the modified subtree intact for a possible reattach; restoring
                 // children here can throw because its visual root is already gone.
                 visual.SetUnavailable();
-                ThermalAviationUiLog.Write($"Thermal HUD: BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)} detached; overlay reset for reuse.");
+                ThermalAviatorLog.Write($"Thermal HUD: BlockIntegrityScreen {RuntimeHelpers.GetHashCode(screen)} detached; overlay reset for reuse.");
             }
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal HUD detach failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal HUD detach failed: {ex}");
         }
     }
 
@@ -172,7 +172,7 @@ internal static class HeatGaugeInjection
         if (string.Equals(diagnostics.LastSignature, signature, StringComparison.Ordinal))
             return;
         diagnostics.LastSignature = signature;
-        ThermalAviationUiLog.Write($"Thermal HUD binding [{RuntimeHelpers.GetHashCode(screen)}]: {message}.");
+        ThermalAviatorLog.Write($"Thermal HUD binding [{RuntimeHelpers.GetHashCode(screen)}]: {message}.");
     }
 
     private static bool TryGetFirstTargetBlock(object viewModel, out CubeBlockComponent block)

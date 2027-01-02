@@ -289,7 +289,7 @@ Reflection confirmed `BlockIntegrityScreenViewModel.Model.Blocks` holds the
 target block pairs. The injection reads the first pair, derives the exact same
 grid ID / AABB minimum / definition GUID key as `ThermalTracer`, then
 reads its `BlockThermalState` and `BlockThermalProfile`. It refreshes from the
-view model's `Update()` callback. The `ThermalAviationUI` feature now includes
+view model's `Update()` callback. The `ThermalAviator` feature now includes
 this fifth hook in addition to the four visual attach/detach hooks. Status text
 shows the formatted MJ and K values; the fill, checkpoint markers, and current
 temperature cue use `ThermalEnergyDisplayData`. Thermal flag rules are still

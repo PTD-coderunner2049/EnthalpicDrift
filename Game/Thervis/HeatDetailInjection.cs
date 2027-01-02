@@ -57,7 +57,7 @@ internal static class HeatDetailInjection
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal Control Panel attach failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal Control Panel attach failed: {ex}");
         }
     }
 
@@ -73,7 +73,7 @@ internal static class HeatDetailInjection
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal Control Panel detach failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal Control Panel detach failed: {ex}");
         }
     }
 
@@ -83,7 +83,7 @@ internal static class HeatDetailInjection
         foreach (var screen in EnergyReadouts.Keys.ToArray())
         {
             try { Refresh(screen); }
-            catch (Exception ex) { ThermalAviationUiLog.Write($"Thermal Control Panel refresh failed: {ex}"); }
+            catch (Exception ex) { ThermalAviatorLog.Write($"Thermal Control Panel refresh failed: {ex}"); }
         }
     }
 
@@ -101,7 +101,7 @@ internal static class HeatDetailInjection
         }
         catch (Exception ex)
         {
-            ThermalAviationUiLog.Write($"Thermal Control Panel view-model refresh failed: {ex}");
+            ThermalAviatorLog.Write($"Thermal Control Panel view-model refresh failed: {ex}");
         }
     }
 
@@ -337,7 +337,7 @@ internal static class HeatDetailInjection
         if (string.Equals(diagnostics.LastSignature, signature, StringComparison.Ordinal))
             return;
         diagnostics.LastSignature = signature;
-        ThermalAviationUiLog.Write($"Thermal Control Panel binding [{RuntimeHelpers.GetHashCode(screen)}]: {message}.");
+        ThermalAviatorLog.Write($"Thermal Control Panel binding [{RuntimeHelpers.GetHashCode(screen)}]: {message}.");
     }
 
     private static TextBlock? FindTextStyle(Control root)

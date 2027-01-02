@@ -13,14 +13,14 @@ internal static class Hooks
 
     public static Feature ThermalEnergy = null!;
 
-    public static Feature ThermalAviationUI = null!;
+    public static Feature ThermalAviator = null!;
 
     public static void Declare()
     {
         BlockCompositions = Feature.Define("RawBaker", _ => { });
         ThermalProfiles = Feature.Define("ThermalProfileBaker", _ => { });
         ThermalEnergy = Feature.Define("ThermalTracer", _ => { });
-        ThermalAviationUI = Feature.Define("ThermalAviationUI", f =>
+        ThermalAviator = Feature.Define("ThermalAviator", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
                 "OnAttachedToVisualTree", typeof(HeatDetailInjection), nameof(HeatDetailInjection.AttachedPostfix),
@@ -45,7 +45,7 @@ internal static class Hooks
             }
             else
             {
-                ThermalAviationUiLog.Write("Thermal HUD target binding hook unavailable: BlockIntegrityScreenViewModel type not found.");
+                ThermalAviatorLog.Write("Thermal HUD target binding hook unavailable: BlockIntegrityScreenViewModel type not found.");
             }
             Type? controlPanelViewModel = Type.GetType(
                 "Keen.Game2.Client.UI.TerminalScreen.ControlPanel.ControlPanelViewModel, Game2.Client",
@@ -58,7 +58,7 @@ internal static class Hooks
             }
             else
             {
-                ThermalAviationUiLog.Write("Thermal Control Panel binding hook unavailable: ControlPanelViewModel type not found.");
+                ThermalAviatorLog.Write("Thermal Control Panel binding hook unavailable: ControlPanelViewModel type not found.");
             }
         });
     }
@@ -68,6 +68,6 @@ internal static class Hooks
         BlockCompositions?.Run(BlockRawBake.Tick);
         ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
         ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
-        HeatDetailInjection.Tick();
+        ThermalAviator?.Run(HeatDetailInjection.Tick); // only while the UI feature is on
     }
 }
