@@ -121,7 +121,7 @@ internal static class HeatGaugeInjection
             return;
         }
 
-        if (!BlockThermalEnergyWatch.TryGetBlockKey(block, out string key))
+        if (!ThermalTracer.TryGetBlockKey(block, out string key))
         {
             visual.SetUnavailable("Grid identity unavailable");
             LogBinding(screen, "grid identity unavailable", "grid-unavailable");

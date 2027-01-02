@@ -19,7 +19,7 @@ internal static class Hooks
     {
         BlockCompositions = Feature.Define("RawBaker", _ => { });
         ThermalProfiles = Feature.Define("ThermalProfileBaker", _ => { });
-        ThermalEnergy = Feature.Define("BlockThermalEnergyWatch", _ => { });
+        ThermalEnergy = Feature.Define("ThermalTracer", _ => { });
         ThermalAviationUI = Feature.Define("ThermalAviationUI", f =>
         {
             f.Postfix(typeof(Avalonia.Visual),
@@ -67,7 +67,7 @@ internal static class Hooks
     {
         BlockCompositions?.Run(BlockRawBake.Tick);
         ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
-        ThermalEnergy?.Run(BlockThermalEnergyWatch.Tick); // after profiles: initializes supported blocks
+        ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
         HeatDetailInjection.Tick();
     }
 }

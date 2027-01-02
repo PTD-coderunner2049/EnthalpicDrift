@@ -121,7 +121,7 @@ internal static class HeatDetailInjection
             return;
         }
 
-        if (!BlockThermalEnergyWatch.TryGetBlockKey(block, out string key))
+        if (!ThermalTracer.TryGetBlockKey(block, out string key))
         {
             readout.Text = "ΔH: unavailable\nUnavailable";
             LogBinding(screen, "selected block has no grid identity", "grid-unavailable");

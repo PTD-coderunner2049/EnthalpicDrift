@@ -270,9 +270,8 @@ The log also recorded a detach error from the earlier wrapper-based approach;
 the current insertion approach leaves the Border child intact and removes the
 card from its parent StackPanel on detach. Styling and ThermalEnergy data
 binding follow after the mounts are reliable. Snapshot files now live at
-`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Watcher\ThermalWatcher\`;
-the tracker migrates per-world snapshots from the former `ThermalEnergy`
-folder when encountered.
+`%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Trackers\ThermalTracer\`;
+snapshots from earlier folder layouts are not migrated.
 
 Latest visual direction and module split (2027-01-02)
 -----------------------------------------------------
@@ -288,7 +287,7 @@ The HUD visual and injection are separate from Control Panel research:
 `ThermalEnergyHudInjection.cs` owns BlockIntegrityScreen lifecycle attachment.
 Reflection confirmed `BlockIntegrityScreenViewModel.Model.Blocks` holds the
 target block pairs. The injection reads the first pair, derives the exact same
-grid ID / AABB minimum / definition GUID key as `BlockThermalEnergyWatch`, then
+grid ID / AABB minimum / definition GUID key as `ThermalTracer`, then
 reads its `BlockThermalState` and `BlockThermalProfile`. It refreshes from the
 view model's `Update()` callback. The `ThermalAviationUI` feature now includes
 this fifth hook in addition to the four visual attach/detach hooks. Status text
