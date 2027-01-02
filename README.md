@@ -38,7 +38,7 @@ It builds as one plugin DLL. `Thersys/`, `Thervis/` and `Thereve/` are parts of 
 
 **Settings** live next to the deployed DLL (`bin\Deploy`): `config.jsonc` (toggles, modifiers, ore names; created on first run, reloaded on save). The file is shared by every world using this deployed plugin. Set `Toggles.SimBreaker` to `true` to stop the mod, or `false` to resume it. If the file is malformed or contains unknown keys, it is rebuilt with defaults. Set `Toggles.ResetParameter` to `true` and save to reset all settings once; the toggle clears itself. Comments and trailing commas are supported.
 
-**Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakeStore` (block to kg per material) and `SharedConfig`.
+**Shared data** for other features is in `Thersys/Shared/`: `ThersysThermalTable` (c(T), E(T)), `RawBakerStore` (block to kg per material) and `SharedConfig`.
 
 **Status:** on world load every block's ore bill is baked and written to `%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Bakers\RawBaker\` (see `docs\BlockCompositionBake_TechnicalSolution.txt`). The raw bake cache is stored under `%APPDATA%\SpaceEngineers2\DeltaEnthalpy_SimulationLog\Caches\RawBaker\`. Thresholds are then baked into block thermal profiles (`Thersys/Shared/BlockThermalProfileStore`, exported as `BlockThermalProfiles.csv`). Flags, radiance and conduction are not written yet.
 

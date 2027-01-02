@@ -157,14 +157,14 @@ var tests = new (string Name, Func<bool> Run)[]
     {
         var result = new BakeResult([new BlockComposition("b", "Block",
             [new("1", "Iron Ore", 10), new("2", "Silicium", 2)])], []);
-        var unknown = RawBakeStore.Publish(result, new Dictionary<string, string> { ["Silicium"] = "Si" });
-        return unknown.Count == 0 && RawBakeStore.TryGet("b", out var b)
+        var unknown = RawBakerStore.Publish(result, new Dictionary<string, string> { ["Silicium"] = "Si" });
+        return unknown.Count == 0 && RawBakerStore.TryGet("b", out var b)
             && b.MassKg[(int)Material.Fe] == 10 && b.MassKg[(int)Material.Si] == 2 && b.Incompatible == null;
     }),
     ("An unsupported ore marks the block incompatible", () =>
-        RawBakeStore.Publish(new BakeResult([new BlockComposition("u", "Block", [new("9", "Uranium", 1)])], []),
+        RawBakerStore.Publish(new BakeResult([new BlockComposition("u", "Block", [new("9", "Uranium", 1)])], []),
             new Dictionary<string, string>()).Count == 1
-        && RawBakeStore.TryGet("u", out var u) && u.Incompatible != null),
+        && RawBakerStore.TryGet("u", out var u) && u.Incompatible != null),
     ("Config keeps defaults for missing and bad values", () =>
     {
         var c = ModConfig.Parse("{ // note\n \"modifiers\": { \"X\": 7, \"O\": 0.5 }, }", _ => { });
@@ -228,7 +228,7 @@ var tests = new (string Name, Func<bool> Run)[]
     }),
     ("Thermal display data uses C_m for energy range and T_l for temperature limit", () =>
     {
-        RawBakeStore.Publish(new BakeResult([new BlockComposition("display", "Display", [new("1", "Iron", 100), new("2", "Silicon", 20)])], []), new Dictionary<string, string>());
+        RawBakerStore.Publish(new BakeResult([new BlockComposition("display", "Display", [new("1", "Iron", 100), new("2", "Silicon", 20)])], []), new Dictionary<string, string>());
         var thresholds = ThresholdCalculator.Calculate(example, ThersysThermalTable.Default, 0.30, 0.8);
         var profile = new BlockThermalProfile("display", "Display", 120, thresholds,
             TemperatureLookup.FromEnergy(thresholds.C_s, example, ThersysThermalTable.Default), 8.798);

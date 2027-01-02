@@ -65,7 +65,7 @@ internal static class Hooks
 
     public static void Tick()
     {
-        BlockCompositions?.Run(BlockRawBake.Tick);
+        BlockCompositions?.Run(BlockRawBaker.Tick);
         ThermalProfiles?.Run(BlockThermalProfileBake.Tick); // after RawBaker: reads its output
         ThermalEnergy?.Run(ThermalTracer.Tick); // after profiles: initializes supported blocks
         ThermalAviator?.Run(HeatDetailInjector.Tick); // only while the UI feature is on

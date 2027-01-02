@@ -6,7 +6,7 @@ using SE2Core;
 namespace DeltaEnthalpy.Game.Thersys;
 
 /// <summary>Bakes block compositions once per world load and writes them for review. Engine thread only.</summary>
-internal static class BlockRawBake
+internal static class BlockRawBaker
 {
     private const int MaxAttempts = 30; // ticks are about 1 s apart
 
@@ -30,7 +30,7 @@ internal static class BlockRawBake
             _attempts = 0;
             Compositions = new Dictionary<string, BlockComposition>();
             _result = null;
-            RawBakeStore.Clear();
+            RawBakerStore.Clear();
         }
         if (_session == null)
             return;
@@ -80,9 +80,9 @@ internal static class BlockRawBake
     {
         _result = result;
         _configRevision = SharedConfig.Revision;
-        foreach (var ore in RawBakeStore.Publish(result, SharedConfig.Current.OreNames))
+        foreach (var ore in RawBakerStore.Publish(result, SharedConfig.Current.OreNames))
             Log.Write($"Ore matches no material: {ore}. Add it to oreNames in config.jsonc if it should.");
-        Log.Write($"RawBake store: {RawBakeStore.All.Count(b => b.Incompatible == null)} of {RawBakeStore.All.Count} baked blocks usable.");
+        Log.Write($"RawBaker store: {RawBakerStore.All.Count(b => b.Incompatible == null)} of {RawBakerStore.All.Count} baked blocks usable.");
     }
 
     private static void WriteReview(string? folder, BakeResult result, int blockCount, int recipeCount,

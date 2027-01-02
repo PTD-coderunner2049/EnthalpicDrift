@@ -12,14 +12,14 @@ internal static class BlockThermalProfileBake
 
     public static void Tick()
     {
-        if (_materialRevision == RawBakeStore.Revision)
+        if (_materialRevision == RawBakerStore.Revision)
             return;
-        _materialRevision = RawBakeStore.Revision;
+        _materialRevision = RawBakerStore.Revision;
 
         var config = SharedConfig.Current;
         var watch = Stopwatch.StartNew();
         var profiles = config.Toggles.ThermalProfileBake
-            ? ThermalProfileBaker.Bake(RawBakeStore.All, config.Modifiers)
+            ? ThermalProfileBaker.Bake(RawBakerStore.All, config.Modifiers)
             : new List<BlockThermalProfile>();
         BlockThermalProfileStore.Replace(profiles); // also clears the previous world's thermal profiles
         if (profiles.Count == 0)

@@ -22,7 +22,7 @@ internal readonly record struct ThermalEnergyDisplayData(
             || !double.IsFinite(profile.TotalKg) || profile.TotalKg <= 0)
             return default;
 
-        if (!RawBakeStore.TryGet(profile.BlockId, out var composition)
+        if (!RawBakerStore.TryGet(profile.BlockId, out var composition)
             || composition.Incompatible is not null)
             return default;
 

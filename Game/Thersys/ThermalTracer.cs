@@ -76,7 +76,7 @@ internal static class ThermalTracer
         }
 
         BlockThermalStateStore.KeepOnlyInLoadedGrids(active, loadedGridIds);
-        bool profilesReady = RawBakeStore.Revision > 0 && BlockThermalProfileStore.Revision > 0;
+        bool profilesReady = RawBakerStore.Revision > 0 && BlockThermalProfileStore.Revision > 0;
         if (!_hadSnapshot && profilesReady)
             _hadSnapshot = true; // the first complete enumeration seeds every already-present block
         if (profilesReady && _savedRevision != BlockThermalStateStore.Revision)
@@ -109,7 +109,7 @@ internal static class ThermalTracer
         _worldId = worldId;
         string logRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "SpaceEngineers2", Log.Short);
-        string root = Path.Combine(logRoot, "Traccers", "ThermalTracer");
+        string root = Path.Combine(logRoot, "Tracers", "ThermalTracer");
         Directory.CreateDirectory(root);
         _path = Path.Combine(root, worldId.ToString("N") + ".json");
     }

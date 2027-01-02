@@ -13,7 +13,7 @@ public sealed record BlockRawMaterials(string BlockId, string BlockName, IReadOn
 /// Block type to material masses for the loaded world: the RawBaker output in material-table columns.
 /// Other features read from here. A block that is not listed could not be baked. Engine thread only.
 /// </summary>
-public static class RawBakeStore
+public static class RawBakerStore
 {
     private static readonly string[] Names =
         { "silicon", "titanium", "chromium", "iron", "magnesium", "nickel", "cobalt", "copper", "platinum", "silver", "gold", "lead" };
