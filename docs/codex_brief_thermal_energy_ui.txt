@@ -297,3 +297,42 @@ unimplemented, so the injection passes `ThermalFlag.None`. The old HUD probe
 overlay was removed. Control Panel probe cards A and C keep their visual
 appearance; B and D were removed. Verify target/tool parity, values, marker
 positions, status note, and cleanup in game.
+
+ThermaVis responsibilities and customization notes (2027-01-03)
+----------------------------------------------------------------
+The current implementation is split by responsibility under `Game/ThermaVis`:
+
+- `ControlPannelInjector` finds the BlockIntegrityScreen status stack and owns
+  HUD gauge placement. It creates the gauge Border directly below the native
+  integrity ProgressBar and adds the HUD status note row. Change HUD placement,
+  width, height, and margins here.
+- `FnBlockDetailScInjector` targets the FunctionalBlockDetailScreen. It keeps
+  the text readout at the original probe A root-level append position, then
+  appends a separate gauge Border below it. The detail screen has no native
+  ProgressBar in the tested tree, so this gauge must not depend on finding one.
+  Change detail gauge footprint and placement here.
+- `HeatGaugeDataBinder` resolves the HUD's targeted block and reads its
+  ThermaSys profile/state. `HeatDetailDataBinder` resolves the Control Panel
+  selection and sends the display data to both the readout and detail gauge.
+  Keep block selection and thermal lookups in these binders.
+- `HeatDetailVisualizer` owns the Control Panel temperature/enthalpy text
+  presentation. `HeatGaugeHUBVisualizer` and `HeatGaugeDetailVisualizer` own
+  independent gauge styling and update logic. The two gauge classes currently
+  have copied implementations so each can be changed without changing the
+  other. Change backgrounds, border, segment colors, threshold markers, and
+  flag cues in the appropriate visualizer.
+
+`HeatDetailVisualizer` caches the resolved native text style by detail screen
+type. It captures font family, size, weight, foreground, and margin from a
+loaded native TextBlock, logs the first capture through ThermalAviatorLog, and
+reuses the snapshot on later instances before showing their readout. If no
+cached style exists, the readout remains hidden until a loaded native text
+style can be captured. The flag color is intentionally reserved for the gauge
+annotation; the readout keeps its native foreground color.
+
+The detail gauge is currently appended after the legacy readout with 11 px
+height and 20 px horizontal margins. Its background is black at 30% opacity;
+its three fill segments are 8 px high. The HUD gauge background is transparent
+and its placement remains tied to the native integrity bar. Verify both gauge
+layouts, cached readout typography on first and subsequent screen instances,
+and the Control Panel flag annotation after styling changes.

@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia;
 using Avalonia.Media;
+using DeltaEnthalpy.ThermaVis;
 using DeltaEnthalpy.ThermaSys.Shared;
 using System.Runtime.CompilerServices;
 
@@ -11,19 +13,23 @@ internal sealed class HeatDetailVisualizer
 {
     private static readonly ConditionalWeakTable<Control, HeatDetailVisualizer> Attached = new();
     private static readonly List<WeakReference<Control>> KnownScreens = new();
+    private static readonly Dictionary<string, NativeTextStyle> StyleCache = new(StringComparer.Ordinal);
     private readonly TextBlock _readout;
     private readonly Control _styleRoot;
+    private readonly string _styleKey;
+    private bool _styleReady;
 
-    private HeatDetailVisualizer(Panel root, Control? nativeText, Panel? insertionPanel = null, int insertionIndex = -1)
+    private HeatDetailVisualizer(Control screen, Panel root, Control? nativeText, Panel? insertionPanel = null, int insertionIndex = -1)
     {
         _styleRoot = root;
+        _styleKey = screen.GetType().FullName ?? screen.GetType().Name;
         _readout = new TextBlock
         {
             FontSize = 18,
             Foreground = Brushes.White,
             TextWrapping = TextWrapping.NoWrap,
             IsHitTestVisible = false,
-            IsVisible = false,
+            IsVisible = StyleCache.ContainsKey(_styleKey),
         };
         if (nativeText is TextBlock source)
         {
@@ -33,14 +39,16 @@ internal sealed class HeatDetailVisualizer
             _readout.Foreground = source.Foreground ?? Brushes.White;
             _readout.Margin = source.Margin;
         }
-        ApplyStyle();
+        _styleReady = ApplyCachedStyle();
+        if (!_styleReady && nativeText is TextBlock sourceText)
+            CaptureAndApply(sourceText);
         Panel destination = insertionPanel ?? root;
         destination.Children.Insert(insertionIndex >= 0 ? insertionIndex : destination.Children.Count, _readout);
-        _readout.Loaded += (_, _) =>
+        if (!_styleReady)
         {
-            ApplyStyle();
-            _readout.IsVisible = true;
-        };
+            _readout.IsVisible = false;
+            _readout.Loaded += (_, _) => TryCaptureNativeStyle();
+        }
     }
 
     public static IEnumerable<Control> Screens
@@ -58,7 +66,7 @@ internal sealed class HeatDetailVisualizer
     public static void Attach(Control screen, Panel root, Control? nativeText = null, Panel? insertionPanel = null, int insertionIndex = -1)
     {
         if (Attached.TryGetValue(screen, out _)) return;
-        Attached.Add(screen, new HeatDetailVisualizer(root, nativeText, insertionPanel, insertionIndex));
+        Attached.Add(screen, new HeatDetailVisualizer(screen, root, nativeText, insertionPanel, insertionIndex));
         KnownScreens.Add(new WeakReference<Control>(screen));
     }
 
@@ -72,7 +80,7 @@ internal sealed class HeatDetailVisualizer
 
     public void Update(ThermalEnergyDisplayData display, ThermalFlag flag)
     {
-        ApplyStyle();
+        TryCaptureNativeStyle();
         string status = flag switch
         {
             ThermalFlag.Deepfreeze => "Deepfreeze",
@@ -87,15 +95,38 @@ internal sealed class HeatDetailVisualizer
         // Keep the native Control Panel text color. Flag color belongs to the gauge annotation.
     }
 
-    private void ApplyStyle()
+    private bool ApplyCachedStyle()
     {
-        Control? parent = _readout.Parent as Control;
-        if (parent is null || FindTextStyle(parent, _readout) is not { } style) return;
+        if (!StyleCache.TryGetValue(_styleKey, out var style)) return false;
         _readout.FontFamily = style.FontFamily;
         _readout.FontSize = style.FontSize;
         _readout.FontWeight = style.FontWeight;
-        _readout.Foreground = style.Foreground ?? Brushes.White;
+        _readout.Foreground = style.Foreground;
+        _readout.Margin = style.Margin;
+        return true;
     }
+
+    private void TryCaptureNativeStyle()
+    {
+        if (_styleReady || FindTextStyle(_styleRoot, _readout) is not { } native || !native.IsLoaded) return;
+        CaptureAndApply(native);
+    }
+
+    private void CaptureAndApply(TextBlock native)
+    {
+        var style = new NativeTextStyle(native.FontFamily, native.FontSize, native.FontWeight,
+            native.Foreground ?? Brushes.White, native.Margin);
+        bool firstCapture = !StyleCache.ContainsKey(_styleKey);
+        StyleCache[_styleKey] = style;
+        ApplyCachedStyle();
+        _styleReady = true;
+        _readout.IsVisible = true;
+        if (firstCapture)
+            ThermalAviatorLog.Write($"Thermal Control Panel style cached [{_styleKey}]: font={style.FontFamily}, size={style.FontSize:0.##}, weight={style.FontWeight}, foreground={style.Foreground}.");
+    }
+
+    private sealed record NativeTextStyle(Avalonia.Media.FontFamily FontFamily, double FontSize,
+        Avalonia.Media.FontWeight FontWeight, IBrush Foreground, Thickness Margin);
 
     private static TextBlock? FindTextStyle(Control root, TextBlock excluded)
     {
